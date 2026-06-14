@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sword Paradise Wiki — The Official Encyclopedia</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  /* ─── CSS VARIABLES ─────────────────────────────────────── */
+  :root {
+    --gold:       #c9a84c;
+    --gold-light: #f0d080;
+    --gold-dim:   #7a5c20;
+    --crimson:    #8b1a1a;
+    --crimson-l:  #c0392b;
+    --bg-void:    #080810;
+    --bg-deep:    #0d0d1a;
+    --bg-mid:     #141428;
+    --bg-panel:   #111122;
+    --bg-card:    #16162e;
+    --border:     rgba(201,168,76,0.18);
+    --border-h:   rgba(201,168,76,0.55);
+    --text-body:  #b8b4d0;
+    --text-dim:   #6a6885;
+    --white:      #f0eedd;
+    --glow-gold:  0 0 18px rgba(201,168,76,0.55), 0 0 40px rgba(201,168,76,0.18);
+    --glow-red:   0 0 18px rgba(192,57,43,0.55);
+    --shadow-deep: 0 8px 40px rgba(0,0,0,0.8);
+  }
+
+  /* ─── RESET & BASE ──────────────────────────────────────── */
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg-void);
+    color: var(--text-body);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M10 1 L13 8 L20 10 L13 12 L10 19 L7 12 L0 10 L7 8 Z' fill='%23c9a84c' opacity='0.8'/%3E%3C/svg%3E") 10 10, default;
+  }
+
+  /* ─── SCROLLBAR ─────────────────────────────────────────── */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-void); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius:3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+  /* ─── SELECTION ─────────────────────────────────────────── */
+  ::selection { background: rgba(201,168,76,0.3); color: var(--gold-light); }
+
+  /* ─── KEYFRAMES ─────────────────────────────────────────── */
+  @keyframes shimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position:  200% center; }
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0px); }
+    50%      { transform: translateY(-8px); }
+  }
+  @keyframes pulse-glow {
+    0%,100% { box-shadow: var(--glow-gold); }
+    50%      { box-shadow: 0 0 30px rgba(201,168,76,0.85), 0 0 60px rgba(201,168,76,0.35); }
+  }
+  @keyframes particle-drift {
+    0%   { transform: translateY(0) rotate(0deg); opacity:1; }
+    100% { transform: translateY(-100vh) rotate(720deg); opacity:0; }
+  }
+  @keyframes reveal-up {
+    from { opacity:0; transform:translateY(30px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  @keyframes reveal-left {
+    from { opacity:0; transform:translateX(-20px); }
+    to   { opacity:1; transform:translateX(0); }
+  }
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes sword-slash {
+    0%   { width:0; opacity:0; }
+    50%  { opacity:1; }
+    100% { width:100%; opacity:0; }
+  }
+  @keyframes flicker {
+    0%,100% { opacity:1; } 92% { opacity:1; } 93% { opacity:0.4; } 95% { opacity:1; } 96% { opacity:0.6; } 98% { opacity:1; }
+  }
+  @keyframes bg-shift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes card-glow-pulse {
+    0%,100% { box-shadow: 0 0 0 1px var(--border); }
+    50%      { box-shadow: 0 0 20px rgba(201,168,76,0.2), 0 0 0 1px var(--gold-dim); }
+  }
+
+  /* ─── CANVAS (PARTICLES BG) ─────────────────────────────── */
+  #hero-canvas {
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    pointer-events:none; z-index:0;
+  }
+
+  /* ─── HEADER ────────────────────────────────────────────── */
+  .site-header {
+    position: fixed; top:0; left:0; right:0; z-index:1000;
+    display: flex; align-items:center; justify-content:space-between;
+    padding: 0 32px;
+    height: 64px;
+    background: rgba(8,8,16,0.88);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 40px rgba(0,0,0,0.7);
+  }
+  .header-logo {
+    display: flex; align-items:center; gap:12px;
+    text-decoration: none;
+  }
+  .logo-emblem {
+    width: 36px; height:36px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+    animation: pulse-glow 3s ease-in-out infinite;
+    flex-shrink:0;
+  }
+  .logo-text {
+    font-family:'Cinzel Decorative',serif;
+    font-size:15px; font-weight:700;
+    letter-spacing:2px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+    background-size:200%;
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+    animation: shimmer 4s linear infinite;
+    white-space:nowrap;
+  }
+
+  .header-nav {
+    display: flex; align-items:center; gap:4px;
+  }
+  .header-nav a {
+    font-family:'Cinzel',serif; font-size:11px; font-weight:600;
+    letter-spacing:1.5px; text-transform:uppercase; text-decoration:none;
+    color: var(--text-dim);
+    padding: 6px 14px; border-radius:3px;
+    transition: color .2s, background .2s;
+    position:relative;
+  }
+  .header-nav a::after {
+    content:''; position:absolute; bottom:0; left:14px; right:14px; height:1px;
+    background:var(--gold); transform:scaleX(0);
+    transition:transform .25s ease;
+  }
+  .header-nav a:hover { color:var(--gold); }
+  .header-nav a:hover::after { transform:scaleX(1); }
+  .header-nav a.active { color:var(--gold); }
+  .header-nav a.active::after { transform:scaleX(1); }
+
+  .header-search {
+    display:flex; align-items:center; gap:8px;
+    background: rgba(255,255,255,0.04);
+    border:1px solid var(--border);
+    border-radius:4px; padding:6px 12px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .header-search:focus-within {
+    border-color: var(--gold-dim);
+    box-shadow: 0 0 12px rgba(201,168,76,0.15);
+  }
+  .header-search svg { color: var(--text-dim); flex-shrink:0; }
+  .header-search input {
+    background:none; border:none; outline:none;
+    font-family:'Crimson Pro',serif; font-size:14px;
+    color: var(--white); width:160px;
+    caret-color: var(--gold);
+  }
+  .header-search input::placeholder { color: var(--text-dim); }
+
+  /* ─── HERO SECTION ──────────────────────────────────────── */
+  .hero {
+    position:relative; overflow:hidden;
+    min-height: 100vh;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    text-align:center;
+    padding: 100px 24px 60px;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(139,26,26,0.18) 0%, transparent 65%),
+      radial-gradient(ellipse 60% 80% at 20% 80%, rgba(201,168,76,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 70% at 80% 20%, rgba(50,30,100,0.15) 0%, transparent 60%),
+      var(--bg-void);
+  }
+  .hero-eyebrow {
+    font-family:'Cinzel',serif; font-size:11px; font-weight:600;
+    letter-spacing:6px; text-transform:uppercase;
+    color:var(--gold-dim);
+    margin-bottom:20px;
+    animation: reveal-up .8s ease both;
+    position:relative; z-index:1;
+  }
+  .hero-divider {
+    display:inline-flex; align-items:center; gap:12px;
+    color:var(--gold-dim); margin-bottom:24px;
+    animation: reveal-up .9s .1s ease both;
+    position:relative; z-index:1;
+  }
+  .hero-divider span { display:block; width:60px; height:1px; background:linear-gradient(90deg,transparent,var(--gold-dim)); }
+  .hero-divider span:last-child { transform:scaleX(-1); }
+
+  .hero-title {
+    font-family:'Cinzel Decorative',serif;
+    font-size: clamp(44px, 8vw, 90px);
+    font-weight: 700;
+    line-height: 1.05;
+    margin-bottom:8px;
+    background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold) 40%, #a07830 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+    filter: drop-shadow(0 0 30px rgba(201,168,76,0.4));
+    animation: reveal-up .9s .15s ease both;
+    position:relative; z-index:1;
+  }
+  .hero-subtitle {
+    font-family:'Cinzel',serif; font-size:clamp(14px,2.5vw,22px);
+    letter-spacing:8px; text-transform:uppercase;
+    color:var(--crimson-l);
+    margin-bottom:32px;
+    animation: reveal-up .9s .25s ease both;
+    position:relative; z-index:1;
+    text-shadow: 0 0 20px rgba(192,57,43,0.5);
+  }
+  .hero-desc {
+    max-width:640px; font-size:18px; line-height:1.8;
+    color:var(--text-body); margin:0 auto 44px;
+    animation: reveal-up .9s .35s ease both;
+    position:relative; z-index:1;
+  }
+  .hero-cta-row {
+    display:flex; gap:16px; justify-content:center; flex-wrap:wrap;
+    animation: reveal-up .9s .45s ease both;
+    position:relative; z-index:1;
+  }
+  .btn {
+    font-family:'Cinzel',serif; font-size:12px; font-weight:600;
+    letter-spacing:2px; text-transform:uppercase; text-decoration:none;
+    padding:14px 32px; border-radius:2px; cursor:pointer;
+    transition: all .25s ease; border:none; display:inline-block;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+    background-size:200%;
+    color: #1a0e00;
+    box-shadow: 0 4px 20px rgba(201,168,76,0.4);
+    animation: shimmer 3s linear infinite;
+  }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow: var(--glow-gold); }
+  .btn-outline {
+    background:transparent; color:var(--gold);
+    border:1px solid var(--gold-dim);
+  }
+  .btn-outline:hover { background:rgba(201,168,76,0.08); border-color:var(--gold); transform:translateY(-2px); }
+
+  .hero-stats {
+    display:flex; gap:48px; justify-content:center; flex-wrap:wrap;
+    margin-top:80px;
+    animation: reveal-up 1s .6s ease both;
+    position:relative; z-index:1;
+  }
+  .stat-item { text-align:center; }
+  .stat-num {
+    font-family:'Cinzel',serif; font-size:32px; font-weight:700;
+    color:var(--gold); display:block;
+    text-shadow: 0 0 20px rgba(201,168,76,0.4);
+  }
+  .stat-label {
+    font-size:11px; letter-spacing:3px; text-transform:uppercase;
+    color:var(--text-dim); font-family:'Cinzel',serif;
+  }
+  .stat-divider { width:1px; background:var(--border); align-self:stretch; }
+
+  .hero-scroll-hint {
+    position:absolute; bottom:32px; left:50%; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    font-family:'Cinzel',serif; font-size:10px; letter-spacing:3px;
+    color:var(--text-dim); z-index:1;
+    animation: float 2.5s ease-in-out infinite;
+  }
+  .scroll-line { width:1px; height:40px; background:linear-gradient(to bottom, var(--gold-dim), transparent); }
+
+  /* ─── SECTION COMMON ────────────────────────────────────── */
+  .section {
+    padding: 100px 40px;
+    max-width:1280px; margin:0 auto;
+  }
+  .section-header {
+    text-align:center; margin-bottom:64px;
+  }
+  .section-tag {
+    display:inline-block;
+    font-family:'Share Tech Mono',monospace; font-size:11px;
+    letter-spacing:4px; text-transform:uppercase;
+    color:var(--gold-dim);
+    margin-bottom:12px;
+  }
+  .section-title {
+    font-family:'Cinzel',serif; font-size:clamp(24px,4vw,40px);
+    font-weight:700; color:var(--white);
+    margin-bottom:16px;
+  }
+  .section-title em { font-style:normal; color:var(--gold); }
+  .section-line {
+    display:flex; align-items:center; justify-content:center; gap:16px;
+    margin-bottom:20px;
+  }
+  .section-line::before,
+  .section-line::after {
+    content:''; display:block; height:1px; width:80px;
+    background:linear-gradient(90deg,transparent,var(--gold-dim));
+  }
+  .section-line::after { transform:scaleX(-1); }
+  .section-line-icon {
+    width:8px; height:8px; border:1px solid var(--gold-dim);
+    transform:rotate(45deg);
+  }
+  .section-desc { max-width:560px; margin:0 auto; text-align:center; color:var(--text-dim); }
+
+  /* ─── FEATURED STRIP ────────────────────────────────────── */
+  .featured-strip {
+    background: linear-gradient(90deg, transparent, rgba(201,168,76,0.04), rgba(139,26,26,0.06), transparent);
+    border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+    padding:40px;
+    display:flex; gap:0; align-items:stretch; justify-content:center;
+    flex-wrap:wrap;
+  }
+  .feat-item {
+    display:flex; align-items:center; gap:16px;
+    padding:0 40px;
+    border-right:1px solid var(--border);
+    flex:1; min-width:200px; max-width:280px;
+  }
+  .feat-item:last-child { border-right:none; }
+  .feat-icon {
+    width:44px; height:44px; flex-shrink:0;
+    background:rgba(201,168,76,0.08);
+    border:1px solid var(--border);
+    border-radius:2px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px;
+  }
+  .feat-label { font-family:'Cinzel',serif; font-size:12px; letter-spacing:1px; color:var(--gold); display:block; margin-bottom:2px; }
+  .feat-val { font-size:15px; color:var(--text-body); }
+
+  /* ─── TABS SECTION ──────────────────────────────────────── */
+  .wiki-tabs-outer {
+    background: var(--bg-deep);
+    border-top:1px solid var(--border);
+    border-bottom:1px solid var(--border);
+  }
+  .wiki-tabs {
+    display:flex; justify-content:center; gap:0;
+    max-width:1280px; margin:0 auto;
+    overflow-x:auto;
+  }
+  .wiki-tab {
+    font-family:'Cinzel',serif; font-size:11px; font-weight:600;
+    letter-spacing:2px; text-transform:uppercase;
+    color:var(--text-dim);
+    padding:18px 28px; cursor:pointer;
+    border:none; background:none;
+    border-bottom:2px solid transparent;
+    transition:color .2s, border-color .2s;
+    white-space:nowrap;
+    position:relative;
+  }
+  .wiki-tab:hover { color:var(--gold-light); }
+  .wiki-tab.active {
+    color:var(--gold);
+    border-bottom-color:var(--gold);
+  }
+  .tab-badge {
+    display:inline-block; padding:1px 6px;
+    background:var(--crimson); border-radius:2px;
+    font-size:9px; margin-left:6px; vertical-align:middle;
+    color:#fff;
+  }
+
+  .wiki-panel { display:none; }
+  .wiki-panel.active { display:block; }
+
+  /* ─── CHARACTERS GRID ───────────────────────────────────── */
+  .chars-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px,1fr));
+    gap:24px;
+  }
+  .char-card {
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:4px; overflow:hidden;
+    transition:transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+    cursor:pointer;
+    position:relative;
+  }
+  .char-card:hover {
+    transform:translateY(-6px);
+    border-color:var(--border-h);
+    box-shadow: 0 16px 50px rgba(0,0,0,0.6), 0 0 30px rgba(201,168,76,0.12);
+  }
+  .char-card::before {
+    content:'';
+    position:absolute; inset:0; z-index:0;
+    background:linear-gradient(135deg,rgba(201,168,76,0.03),transparent,rgba(139,26,26,0.04));
+    opacity:0; transition:opacity .3s;
+  }
+  .char-card:hover::before { opacity:1; }
+  .char-banner {
+    height:180px; position:relative; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .char-avatar-bg {
+    position:absolute; inset:0;
+    background-size:cover; background-position:center;
+  }
+  .char-avatar-overlay {
+    position:absolute; inset:0;
+    background:linear-gradient(to bottom, transparent 40%, var(--bg-card));
+  }
+  .char-avatar-symbol {
+    font-size:72px; line-height:1;
+    position:relative; z-index:1;
+    filter:drop-shadow(0 4px 12px rgba(0,0,0,0.8));
+  }
+  .char-rarity {
+    position:absolute; top:12px; right:12px;
+    font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px;
+    text-transform:uppercase; padding:3px 8px;
+    border-radius:2px; z-index:2;
+  }
+  .rarity-legendary { background:rgba(201,168,76,0.2); color:var(--gold); border:1px solid var(--gold-dim); }
+  .rarity-epic      { background:rgba(148,0,211,0.2); color:#d070ff; border:1px solid rgba(148,0,211,0.4); }
+  .rarity-rare      { background:rgba(30,80,200,0.2); color:#70a0ff; border:1px solid rgba(30,80,200,0.4); }
+  .rarity-uncommon  { background:rgba(0,150,80,0.2);  color:#70e0a0; border:1px solid rgba(0,150,80,0.4); }
+
+  .char-body { padding:20px; position:relative; z-index:1; }
+  .char-class-tag {
+    font-family:'Share Tech Mono',monospace; font-size:10px;
+    letter-spacing:2px; text-transform:uppercase;
+    color:var(--text-dim); margin-bottom:4px;
+  }
+  .char-name {
+    font-family:'Cinzel',serif; font-size:20px; font-weight:700;
+    color:var(--white); margin-bottom:8px;
+  }
+  .char-desc { font-size:14px; color:var(--text-dim); line-height:1.6; margin-bottom:16px; }
+  .char-stats {
+    display:grid; grid-template-columns:1fr 1fr; gap:8px;
+  }
+  .cstat { }
+  .cstat-label { font-size:10px; font-family:'Cinzel',serif; letter-spacing:1px; color:var(--text-dim); text-transform:uppercase; margin-bottom:3px; }
+  .cstat-bar { height:4px; background:rgba(255,255,255,0.06); border-radius:2px; overflow:hidden; }
+  .cstat-fill { height:100%; border-radius:2px; transition:width 1s ease; }
+  .fill-gold   { background:linear-gradient(90deg,var(--gold-dim),var(--gold)); }
+  .fill-red    { background:linear-gradient(90deg,#6b1515,#c0392b); }
+  .fill-blue   { background:linear-gradient(90deg,#1a3060,#5090e0); }
+  .fill-green  { background:linear-gradient(90deg,#164030,#40c080); }
+
+  .char-tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:14px; }
+  .char-tag {
+    font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:1px;
+    text-transform:uppercase; padding:2px 8px;
+    background:rgba(255,255,255,0.04); border:1px solid var(--border);
+    border-radius:2px; color:var(--text-dim);
+  }
+
+  /* ─── WEAPONS SECTION ───────────────────────────────────── */
+  .weapons-filter {
+    display:flex; gap:8px; justify-content:center; flex-wrap:wrap;
+    margin-bottom:40px;
+  }
+  .filter-btn {
+    font-family:'Cinzel',serif; font-size:10px; font-weight:600;
+    letter-spacing:2px; text-transform:uppercase;
+    padding:7px 18px; border-radius:2px; cursor:pointer;
+    background:rgba(255,255,255,0.04); border:1px solid var(--border);
+    color:var(--text-dim); transition:all .2s;
+  }
+  .filter-btn:hover,
+  .filter-btn.active {
+    background:rgba(201,168,76,0.1);
+    border-color:var(--gold-dim); color:var(--gold);
+  }
+
+  .weapons-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(300px,1fr));
+    gap:20px;
+  }
+  .weapon-card {
+    background:var(--bg-card); border:1px solid var(--border);
+    border-radius:4px; padding:24px; display:flex; gap:20px;
+    transition:transform .25s, border-color .25s, box-shadow .25s;
+    cursor:pointer; position:relative; overflow:hidden;
+  }
+  .weapon-card::after {
+    content:''; position:absolute; top:0; left:-100%; width:40px; height:100%;
+    background:linear-gradient(90deg,transparent,rgba(201,168,76,0.06),transparent);
+    transition:left .5s;
+  }
+  .weapon-card:hover::after { left:120%; }
+  .weapon-card:hover {
+    transform:translateX(4px);
+    border-color:var(--gold-dim);
+    box-shadow:0 4px 30px rgba(0,0,0,0.5), inset 0 0 30px rgba(201,168,76,0.03);
+  }
+  .weapon-icon {
+    width:60px; height:60px; flex-shrink:0;
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--border); border-radius:2px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:28px; transition:transform .3s;
+  }
+  .weapon-card:hover .weapon-icon { transform:rotate(15deg) scale(1.1); }
+  .weapon-info { flex:1; min-width:0; }
+  .weapon-type {
+    font-family:'Share Tech Mono',monospace; font-size:9px;
+    letter-spacing:3px; text-transform:uppercase; color:var(--text-dim); margin-bottom:4px;
+  }
+  .weapon-name {
+    font-family:'Cinzel',serif; font-size:16px; font-weight:700;
+    color:var(--white); margin-bottom:6px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .weapon-desc { font-size:13px; color:var(--text-dim); line-height:1.5; margin-bottom:12px; }
+  .weapon-power {
+    display:flex; align-items:center; gap:8px;
+    font-family:'Cinzel',serif; font-size:11px; color:var(--text-dim);
+  }
+  .power-val {
+    font-family:'Share Tech Mono',monospace; font-size:15px;
+    color:var(--gold); font-weight:bold;
+  }
+
+  /* ─── WORLD / LOCATIONS ─────────────────────────────────── */
+  .world-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(340px,1fr));
+    gap:24px;
+  }
+  .location-card {
+    border-radius:4px; overflow:hidden;
+    border:1px solid var(--border);
+    background:var(--bg-card);
+    transition:transform .3s, box-shadow .3s;
+    cursor:pointer;
+  }
+  .location-card:hover {
+    transform:scale(1.02);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 40px rgba(201,168,76,0.1);
+  }
+  .loc-banner {
+    height:160px; position:relative;
+    display:flex; align-items:flex-end;
+    padding:16px;
+  }
+  .loc-bg { position:absolute; inset:0; background-size:cover; background-position:center; }
+  .loc-gradient { position:absolute; inset:0; background:linear-gradient(to top, var(--bg-card) 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0.2) 100%); }
+  .loc-zone {
+    font-family:'Share Tech Mono',monospace; font-size:9px;
+    letter-spacing:3px; color:var(--gold); text-transform:uppercase;
+    position:relative; z-index:1;
+    padding:2px 8px; background:rgba(0,0,0,0.5); border-radius:2px;
+  }
+  .loc-body { padding:20px; }
+  .loc-name { font-family:'Cinzel',serif; font-size:18px; font-weight:700; color:var(--white); margin-bottom:8px; }
+  .loc-desc { font-size:14px; color:var(--text-dim); line-height:1.6; margin-bottom:16px; }
+  .loc-meta { display:flex; gap:16px; }
+  .loc-meta-item {
+    display:flex; align-items:center; gap:6px;
+    font-family:'Cinzel',serif; font-size:10px; color:var(--text-dim);
+    letter-spacing:1px; text-transform:uppercase;
+  }
+  .loc-meta-dot {
+    width:6px; height:6px; border-radius:50%;
+    flex-shrink:0;
+  }
+  .danger-low { background:#40c080; }
+  .danger-med { background:var(--gold); }
+  .danger-high { background:#c0392b; }
+  .danger-extreme { background:#ff006e; box-shadow:0 0 8px #ff006e; }
+
+  /* ─── BESTIARY ───────────────────────────────────────────── */
+  .bestiary-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px,1fr));
+    gap:20px;
+  }
+  .creature-card {
+    background:var(--bg-card); border:1px solid var(--border);
+    border-radius:4px; padding:24px 20px;
+    text-align:center; cursor:pointer;
+    transition:transform .25s, border-color .25s;
+    position:relative; overflow:hidden;
+  }
+  .creature-card:hover { transform:translateY(-4px); border-color:var(--crimson-l); }
+  .creature-emoji { font-size:52px; display:block; margin-bottom:12px; line-height:1; }
+  .creature-class {
+    font-family:'Share Tech Mono',monospace; font-size:9px;
+    letter-spacing:3px; text-transform:uppercase;
+    color:var(--crimson-l); margin-bottom:6px;
+  }
+  .creature-name { font-family:'Cinzel',serif; font-size:17px; color:var(--white); margin-bottom:8px; }
+  .creature-desc { font-size:13px; color:var(--text-dim); line-height:1.5; margin-bottom:16px; }
+  .creature-drops {
+    font-family:'Share Tech Mono',monospace; font-size:10px;
+    color:var(--gold-dim); letter-spacing:1px;
+  }
+  .creature-drops span { color:var(--gold); }
+  .creature-level {
+    position:absolute; top:12px; right:12px;
+    font-family:'Share Tech Mono',monospace; font-size:10px;
+    color:var(--text-dim);
+  }
+  .creature-level em { color:var(--crimson-l); font-style:normal; }
+
+  /* ─── QUESTS TABLE ───────────────────────────────────────── */
+  .quests-layout { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+  @media(max-width:768px) { .quests-layout { grid-template-columns:1fr; } }
+  .quest-list { display:flex; flex-direction:column; gap:12px; }
+  .quest-item {
+    background:var(--bg-card); border:1px solid var(--border);
+    border-radius:4px; padding:20px;
+    cursor:pointer; transition:border-color .2s, background .2s;
+    position:relative;
+  }
+  .quest-item:hover { border-color:var(--gold-dim); background:rgba(201,168,76,0.03); }
+  .quest-item.main { border-left:3px solid var(--gold); }
+  .quest-item.side { border-left:3px solid var(--text-dim); }
+  .quest-item.daily { border-left:3px solid #40c080; }
+  .quest-header { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .quest-type {
+    font-family:'Share Tech Mono',monospace; font-size:9px;
+    letter-spacing:2px; text-transform:uppercase; padding:2px 6px;
+    border-radius:2px;
+  }
+  .quest-type.main { background:rgba(201,168,76,0.15); color:var(--gold); }
+  .quest-type.side { background:rgba(180,180,180,0.1); color:var(--text-dim); }
+  .quest-type.daily { background:rgba(64,192,128,0.15); color:#40c080; }
+  .quest-name { font-family:'Cinzel',serif; font-size:15px; color:var(--white); }
+  .quest-desc { font-size:13px; color:var(--text-dim); line-height:1.5; margin-bottom:12px; }
+  .quest-reward { display:flex; align-items:center; gap:8px; font-family:'Cinzel',serif; font-size:11px; color:var(--text-dim); }
+  .quest-reward-val { color:var(--gold); }
+
+  /* ─── LORE / SKILLS PANEL ────────────────────────────────── */
+  .lore-grid { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+  @media(max-width:768px) { .lore-grid { grid-template-columns:1fr; } }
+  .lore-block {
+    background:var(--bg-card); border:1px solid var(--border);
+    border-radius:4px; padding:32px;
+  }
+  .lore-block-title {
+    font-family:'Cinzel',serif; font-size:18px; font-weight:700;
+    color:var(--gold); margin-bottom:16px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .lore-block-title::before {
+    content:''; display:block; width:3px; height:20px;
+    background:var(--gold); border-radius:2px;
+  }
+  .lore-text { font-size:15px; color:var(--text-body); line-height:1.8; margin-bottom:12px; }
+  .lore-text:last-child { margin-bottom:0; }
+  .lore-quote {
+    border-left:2px solid var(--gold-dim);
+    padding-left:16px; margin:20px 0;
+    font-style:italic; color:var(--text-dim);
+  }
+  .lore-quote cite { font-style:normal; font-family:'Cinzel',serif; font-size:11px; letter-spacing:1px; color:var(--gold-dim); display:block; margin-top:6px; }
+
+  .skills-tree { display:flex; flex-direction:column; gap:12px; }
+  .skill-row { display:flex; align-items:center; gap:16px; }
+  .skill-icon {
+    width:42px; height:42px; flex-shrink:0;
+    background:rgba(255,255,255,0.03); border:1px solid var(--border);
+    border-radius:2px; display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+  .skill-info { flex:1; }
+  .skill-name { font-family:'Cinzel',serif; font-size:13px; color:var(--white); margin-bottom:3px; }
+  .skill-desc { font-size:12px; color:var(--text-dim); }
+  .skill-mp {
+    font-family:'Share Tech Mono',monospace; font-size:11px;
+    color:#5090e0; white-space:nowrap;
+  }
+
+  /* ─── MAP SECTION ───────────────────────────────────────── */
+  .map-container {
+    position:relative; border:1px solid var(--border); border-radius:4px;
+    overflow:hidden; background:var(--bg-panel);
+    aspect-ratio:16/9; max-height:520px;
+  }
+  .map-svg { width:100%; height:100%; }
+  .map-pin {
+    cursor:pointer;
+    transition:transform .2s;
+  }
+  .map-pin:hover { transform:scale(1.3); }
+  .map-legend {
+    display:flex; gap:24px; flex-wrap:wrap; margin-top:20px;
+    justify-content:center;
+  }
+  .legend-item { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-dim); }
+  .legend-dot { width:10px; height:10px; border-radius:50%; }
+
+  /* ─── TIMELINE ───────────────────────────────────────────── */
+  .timeline { position:relative; padding-left:40px; }
+  .timeline::before {
+    content:''; position:absolute; left:13px; top:0; bottom:0; width:1px;
+    background:linear-gradient(to bottom, transparent, var(--gold-dim), transparent);
+  }
+  .timeline-item {
+    position:relative; margin-bottom:40px;
+  }
+  .timeline-dot {
+    position:absolute; left:-34px; top:4px;
+    width:14px; height:14px;
+    border:2px solid var(--gold-dim); border-radius:50%;
+    background:var(--bg-void);
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .timeline-item:hover .timeline-dot {
+    border-color:var(--gold);
+    box-shadow: 0 0 10px rgba(201,168,76,0.5);
+  }
+  .timeline-year {
+    font-family:'Share Tech Mono',monospace; font-size:11px;
+    color:var(--gold-dim); letter-spacing:2px; margin-bottom:6px;
+  }
+  .timeline-title {
+    font-family:'Cinzel',serif; font-size:16px; color:var(--white); margin-bottom:6px;
+  }
+  .timeline-text { font-size:14px; color:var(--text-dim); line-height:1.6; }
+
+  /* ─── PATCH NOTES SIDEBAR ────────────────────────────────── */
+  .patch-item {
+    padding:16px 0; border-bottom:1px solid var(--border);
+  }
+  .patch-item:last-child { border-bottom:none; }
+  .patch-version {
+    font-family:'Share Tech Mono',monospace; font-size:12px;
+    color:var(--gold); display:block; margin-bottom:4px;
+  }
+  .patch-date { font-size:12px; color:var(--text-dim); display:block; margin-bottom:6px; }
+  .patch-changes { list-style:none; }
+  .patch-changes li {
+    font-size:13px; color:var(--text-dim); padding:2px 0;
+    padding-left:14px; position:relative;
+  }
+  .patch-changes li::before { content:'▸'; position:absolute; left:0; color:var(--gold-dim); font-size:9px; top:4px; }
+
+  /* ─── SIDEBAR (ASIDE) ────────────────────────────────────── */
+  .main-layout { display:flex; gap:32px; max-width:1280px; margin:0 auto; padding:40px 40px 100px; }
+  .main-content { flex:1; min-width:0; }
+  .sidebar {
+    width:280px; flex-shrink:0;
+  }
+  .sidebar-block {
+    background:var(--bg-panel); border:1px solid var(--border);
+    border-radius:4px; padding:24px; margin-bottom:24px;
+  }
+  .sidebar-title {
+    font-family:'Cinzel',serif; font-size:13px; font-weight:700;
+    letter-spacing:2px; text-transform:uppercase;
+    color:var(--gold); margin-bottom:16px;
+    padding-bottom:12px; border-bottom:1px solid var(--border);
+  }
+  .sidebar-nav { list-style:none; }
+  .sidebar-nav li { border-bottom:1px solid rgba(255,255,255,0.03); }
+  .sidebar-nav a {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:9px 0; text-decoration:none;
+    font-size:13px; color:var(--text-dim);
+    transition:color .2s, padding-left .2s;
+  }
+  .sidebar-nav a:hover { color:var(--gold); padding-left:6px; }
+  .sidebar-nav .count {
+    font-family:'Share Tech Mono',monospace; font-size:11px;
+    color:var(--text-dim); background:rgba(255,255,255,0.04);
+    padding:1px 6px; border-radius:2px;
+  }
+
+  .news-list { display:flex; flex-direction:column; gap:14px; }
+  .news-item { }
+  .news-date { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--text-dim); letter-spacing:1px; }
+  .news-title { font-family:'Cinzel',serif; font-size:13px; color:var(--white); cursor:pointer; transition:color .2s; }
+  .news-title:hover { color:var(--gold); }
+
+  /* ─── FOOTER ────────────────────────────────────────────── */
+  footer {
+    background:var(--bg-deep);
+    border-top:1px solid var(--border);
+    padding:60px 40px 40px;
+    margin-top:0;
+  }
+  .footer-inner { max-width:1280px; margin:0 auto; }
+  .footer-top { display:grid; grid-template-columns:1fr 2fr; gap:60px; margin-bottom:40px; }
+  @media(max-width:768px){ .footer-top { grid-template-columns:1fr; } }
+  .footer-brand-desc { font-size:14px; color:var(--text-dim); line-height:1.7; margin-top:16px; max-width:260px; }
+  .footer-links { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; }
+  @media(max-width:600px){ .footer-links { grid-template-columns:1fr 1fr; } }
+  .footer-links-group h4 { font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
+  .footer-links-group ul { list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .footer-links-group a { font-size:13px; color:var(--text-dim); text-decoration:none; transition:color .2s; }
+  .footer-links-group a:hover { color:var(--white); }
+  .footer-bottom { display:flex; align-items:center; justify-content:space-between; padding-top:24px; border-top:1px solid var(--border); }
+  .footer-copy { font-size:12px; color:var(--text-dim); }
+  .footer-ver {
+    font-family:'Share Tech Mono',monospace; font-size:11px;
+    color:var(--text-dim); padding:3px 10px;
+    border:1px solid var(--border); border-radius:2px;
+  }
+
+  /* ─── MODAL ─────────────────────────────────────────────── */
+  .modal-overlay {
+    position:fixed; inset:0; z-index:2000;
+    background:rgba(0,0,0,0.88);
+    display:flex; align-items:center; justify-content:center;
+    padding:24px;
+    opacity:0; pointer-events:none;
+    transition:opacity .3s;
+    backdrop-filter:blur(6px);
+  }
+  .modal-overlay.open { opacity:1; pointer-events:all; }
+  .modal {
+    background:var(--bg-mid); border:1px solid var(--border-h);
+    border-radius:4px; max-width:600px; width:100%;
+    max-height:80vh; overflow-y:auto;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.9), 0 0 60px rgba(201,168,76,0.1);
+    transform:translateY(20px); transition:transform .3s;
+  }
+  .modal-overlay.open .modal { transform:translateY(0); }
+  .modal-header {
+    padding:24px 28px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .modal-title { font-family:'Cinzel',serif; font-size:20px; color:var(--gold); }
+  .modal-close {
+    width:32px; height:32px; display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,0.04); border:1px solid var(--border);
+    border-radius:2px; cursor:pointer; color:var(--text-dim); font-size:16px;
+    transition:color .2s, border-color .2s;
+  }
+  .modal-close:hover { color:var(--white); border-color:var(--gold-dim); }
+  .modal-body { padding:28px; }
+
+  /* ─── TOAST ──────────────────────────────────────────────── */
+  .toast {
+    position:fixed; bottom:32px; right:32px; z-index:3000;
+    background:var(--bg-mid); border:1px solid var(--gold-dim);
+    border-radius:4px; padding:14px 20px;
+    font-family:'Cinzel',serif; font-size:13px; color:var(--gold);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6), 0 0 20px rgba(201,168,76,0.15);
+    transform:translateX(120%); transition:transform .4s cubic-bezier(.2,.8,.2,1);
+  }
+  .toast.show { transform:translateX(0); }
+
+  /* ─── SCROLL REVEAL ─────────────────────────────────────── */
+  .reveal { opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+  /* ─── DIVIDERS ───────────────────────────────────────────── */
+  .ornament-divider {
+    display:flex; align-items:center; gap:20px;
+    padding:60px 40px 0; max-width:1280px; margin:0 auto;
+  }
+  .ornament-divider::before,
+  .ornament-divider::after {
+    content:''; flex:1; height:1px;
+    background:linear-gradient(90deg, transparent, var(--border));
+  }
+  .ornament-divider::after { transform:scaleX(-1); }
+  .ornament-center {
+    width:12px; height:12px; border:1px solid var(--gold-dim);
+    transform:rotate(45deg); flex-shrink:0;
+    position:relative;
+  }
+  .ornament-center::before {
+    content:''; position:absolute; inset:3px;
+    background:var(--gold-dim);
+  }
+
+  /* ─── RESPONSIVE ─────────────────────────────────────────── */
+  @media(max-width:900px){
+    .main-layout { flex-direction:column; }
+    .sidebar { width:auto; }
+    .header-nav { display:none; }
+  }
+  @media(max-width:600px){
+    .section { padding:60px 20px; }
+    .main-layout { padding:20px 20px 60px; }
+    .hero-stats { gap:24px; }
+    .stat-divider { display:none; }
+    footer { padding:40px 20px; }
+    .featured-strip { padding:24px 16px; }
+    .feat-item { border-right:none; border-bottom:1px solid var(--border); min-width:100%; padding:16px 0; }
+    .feat-item:last-child { border-bottom:none; }
+  }
+
+  /* NEW GAME tag glow */
+  .new-badge {
+    display:inline-block; padding:1px 6px;
+    background:linear-gradient(90deg,var(--crimson),var(--crimson-l));
+    border-radius:2px; font-size:9px;
+    font-family:'Share Tech Mono',monospace; color:#fff;
+    letter-spacing:1px; margin-left:8px; vertical-align:middle;
+    animation: flicker 4s ease infinite;
+  }
+
+  /* ─── SEARCH RESULTS DROPDOWN ────────────────────────────── */
+  .search-results {
+    position:absolute; top:calc(100% + 4px); right:0; left:0;
+    background:var(--bg-mid); border:1px solid var(--border);
+    border-radius:4px; z-index:100; max-height:280px; overflow-y:auto;
+    box-shadow: var(--shadow-deep);
+  }
+  .search-result-item {
+    padding:10px 16px; cursor:pointer; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:10px;
+    transition:background .15s;
+  }
+  .search-result-item:last-child { border-bottom:none; }
+  .search-result-item:hover { background:rgba(201,168,76,0.06); }
+  .search-result-cat { font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--gold-dim); width:60px; flex-shrink:0; }
+  .search-result-name { font-family:'Cinzel',serif; font-size:13px; color:var(--white); }
+  .search-outer { position:relative; }
+
+  /* ─── HOVER TOOLTIPS ─────────────────────────────────────── */
+  [data-tip] { position:relative; }
+  [data-tip]::after {
+    content:attr(data-tip);
+    position:absolute; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%);
+    background:var(--bg-mid); border:1px solid var(--border);
+    border-radius:3px; padding:4px 10px; white-space:nowrap;
+    font-family:'Cinzel',serif; font-size:10px; letter-spacing:1px;
+    color:var(--gold-light); pointer-events:none; opacity:0;
+    transition:opacity .2s;
+    z-index:10;
+  }
+  [data-tip]:hover::after { opacity:1; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+  HEADER
+═════════════════════════════════════════════════════════════ -->
+<header class="site-header">
+  <a href="#" class="header-logo" onclick="return false;">
+    <div class="logo-emblem"></div>
+    <span class="logo-text">Sword Paradise</span>
+  </a>
+
+  <nav class="header-nav">
+    <a href="#" class="active" onclick="scrollToWiki('characters');return false;">Characters</a>
+    <a href="#" onclick="scrollToWiki('weapons');return false;">Weapons</a>
+    <a href="#" onclick="scrollToWiki('world');return false;">World</a>
+    <a href="#" onclick="scrollToWiki('bestiary');return false;">Bestiary</a>
+    <a href="#" onclick="scrollToWiki('quests');return false;">Quests</a>
+    <a href="#" onclick="scrollToWiki('lore');return false;">Lore</a>
+  </nav>
+
+  <div class="search-outer">
+    <div class="header-search">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input id="searchInput" type="text" placeholder="Search the wiki…" autocomplete="off"
+             oninput="handleSearch(this.value)" onfocus="handleSearch(this.value)" onblur="setTimeout(()=>document.getElementById('searchDropdown').innerHTML='',200)">
+    </div>
+    <div id="searchDropdown" class="search-results" style="display:none;"></div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════
+  HERO SECTION
+═════════════════════════════════════════════════════════════ -->
+<section class="hero" id="top">
+  <canvas id="hero-canvas"></canvas>
+
+  <div class="hero-eyebrow">The Official Encyclopedia</div>
+
+  <div class="hero-divider">
+    <span></span>
+    ⚔
+    <span></span>
+  </div>
+
+  <h1 class="hero-title">Sword Paradise</h1>
+  <p class="hero-subtitle">Where Legends Are Forged</p>
+
+  <p class="hero-desc">
+    Explore the complete knowledge vault of the realm — from the mythic blades of the First Age to the hidden sanctuaries where warriors ascend to divinity. Every secret, every soul, every sword.
+  </p>
+
+  <div class="hero-cta-row">
+    <a href="#" class="btn btn-primary" onclick="scrollToWiki('characters');return false;">Enter the Wiki</a>
+    <a href="#" class="btn btn-outline" onclick="openModal('lore-origin');return false;">Read the Lore</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <span class="stat-num" data-target="247">0</span>
+      <span class="stat-label">Wiki Articles</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="38">0</span>
+      <span class="stat-label">Playable Characters</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="120">0</span>
+      <span class="stat-label">Legendary Swords</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="14">0</span>
+      <span class="stat-label">Regions</span>
+    </div>
+  </div>
+
+  <div class="hero-scroll-hint">
+    <div class="scroll-line"></div>
+    SCROLL
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+  FEATURED STRIP
+═════════════════════════════════════════════════════════════ -->
+<div class="featured-strip reveal">
+  <div class="feat-item">
+    <div class="feat-icon">🔥</div>
+    <div>
+      <span class="feat-label">Latest Update</span>
+      <span class="feat-val">v2.4 — Crimson Sanctum</span>
+    </div>
+  </div>
+  <div class="feat-item">
+    <div class="feat-icon">⚔️</div>
+    <div>
+      <span class="feat-label">New Weapon</span>
+      <span class="feat-val">Soulbrand Claymore</span>
+    </div>
+  </div>
+  <div class="feat-item">
+    <div class="feat-icon">🌟</div>
+    <div>
+      <span class="feat-label">Featured Hero</span>
+      <span class="feat-val">Lyra Ashwind</span>
+    </div>
+  </div>
+  <div class="feat-item">
+    <div class="feat-icon">🗺️</div>
+    <div>
+      <span class="feat-label">New Region</span>
+      <span class="feat-val">The Eternal Forge</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+  WIKI TABS NAV
+═════════════════════════════════════════════════════════════ -->
+<div class="wiki-tabs-outer" id="wiki-tabs-nav">
+  <div class="wiki-tabs">
+    <button class="wiki-tab active" data-tab="characters" onclick="switchTab('characters')">⚔ Characters <span class="tab-badge">38</span></button>
+    <button class="wiki-tab" data-tab="weapons" onclick="switchTab('weapons')">🗡 Weapons <span class="tab-badge">120</span></button>
+    <button class="wiki-tab" data-tab="world" onclick="switchTab('world')">🗺 World</button>
+    <button class="wiki-tab" data-tab="bestiary" onclick="switchTab('bestiary')">🐲 Bestiary</button>
+    <button class="wiki-tab" data-tab="quests" onclick="switchTab('quests')">📜 Quests</button>
+    <button class="wiki-tab" data-tab="lore" onclick="switchTab('lore')">📖 Lore</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+  MAIN LAYOUT
+═════════════════════════════════════════════════════════════ -->
+<div class="main-layout">
+  <main class="main-content">
+
+    <!-- ── CHARACTERS TAB ──────────────────────────────────── -->
+    <div class="wiki-panel active" id="panel-characters">
+      <div class="section-header reveal">
+        <span class="section-tag">// Characters</span>
+        <h2 class="section-title">The <em>Heroes</em> of Paradise</h2>
+        <div class="section-line"><div class="section-line-icon"></div></div>
+        <p class="section-desc">Warriors, sages, and wanderers drawn to the realm of sentient blades. Each forges their own legend.</p>
+      </div>
+
+      <div class="chars-grid">
+        <!-- Kael Ironwind -->
+        <div class="char-card reveal" onclick="openCharModal('kael')">
+          <div class="char-banner">
+            <div class="char-avatar-bg" style="background:linear-gradient(135deg,#1a0a00,#3a1500,#600000);"></div>
+            <div class="char-avatar-overlay"></div>
+            <div class="char-avatar-symbol">🗡️</div>
+            <div class="char-rarity rarity-legendary">Legendary</div>
+          </div>
+          <div class="char-body">
+            <div class="char-class-tag">Blade Saint · Protagonist</div>
+            <div class="char-name">Kael Ironwind</div>
+            <div class="char-desc">The last heir of the Ironwind bloodline, chosen by Excalion itself. Wields two opposing forces: dawn and shadow.</div>
+            <div class="char-stats">
+              <div class="cstat"><div class="cstat-label">Strength</div><div class="cstat-bar"><div class="cstat-fill fill-red" style="width:92%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Agility</div><div class="cstat-bar"><div class="cstat-fill fill-gold" style="width:78%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Magic</div><div class="cstat-bar"><div class="cstat-fill fill-blue" style="width:55%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Endurance</div><div class="cstat-bar"><div class="cstat-fill fill-green" style="width:88%"></div></div></div>
+            </div>
+            <div class="char-tags"><span class="char-tag">Melee</span><span class="char-tag">Dual Wield</span><span class="char-tag">Story</span></div>
+          </div>
+        </div>
+
+        <!-- Sera Moonblade -->
+        <div class="char-card reveal" style="animation-delay:.1s" onclick="openCharModal('sera')">
+          <div class="char-banner">
+            <div class="char-avatar-bg" style="background:linear-gradient(135deg,#000820,#001840,#000060);"></div>
+            <div class="char-avatar-overlay"></div>
+            <div class="char-avatar-symbol">🌙</div>
+            <div class="char-rarity rarity-legendary">Legendary</div>
+          </div>
+          <div class="char-body">
+            <div class="char-class-tag">Moonblade Dancer · Companion</div>
+            <div class="char-name">Sera Moonblade</div>
+            <div class="char-desc">A spectral warrior whose blade is woven from moonlight and ancient grief. She fades into shadow between strikes.</div>
+            <div class="char-stats">
+              <div class="cstat"><div class="cstat-label">Strength</div><div class="cstat-bar"><div class="cstat-fill fill-red" style="width:60%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Agility</div><div class="cstat-bar"><div class="cstat-fill fill-gold" style="width:97%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Magic</div><div class="cstat-bar"><div class="cstat-fill fill-blue" style="width:85%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Endurance</div><div class="cstat-bar"><div class="cstat-fill fill-green" style="width:50%"></div></div></div>
+            </div>
+            <div class="char-tags"><span class="char-tag">Speed</span><span class="char-tag">Evasion</span><span class="char-tag">Spectral</span></div>
+          </div>
+        </div>
+
+        <!-- Lord Valdris -->
+        <div class="char-card reveal" style="animation-delay:.2s" onclick="openCharModal('valdris')">
+          <div class="char-banner">
+            <div class="char-avatar-bg" style="background:linear-gradient(135deg,#0a0010,#1a0030,#300060);"></div>
+            <div class="char-avatar-overlay"></div>
+            <div class="char-avatar-symbol">💀</div>
+            <div class="char-rarity rarity-epic">Epic · Boss</div>
+          </div>
+          <div class="char-body">
+            <div class="char-class-tag">Void King · Antagonist</div>
+            <div class="char-name">Lord Valdris</div>
+            <div class="char-desc">Once paradise's greatest champion, now consumed by the Void Blade's corruption. Seeks to unmake all swords.</div>
+            <div class="char-stats">
+              <div class="cstat"><div class="cstat-label">Strength</div><div class="cstat-bar"><div class="cstat-fill fill-red" style="width:98%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Agility</div><div class="cstat-bar"><div class="cstat-fill fill-gold" style="width:70%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Magic</div><div class="cstat-bar"><div class="cstat-fill fill-blue" style="width:95%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Endurance</div><div class="cstat-bar"><div class="cstat-fill fill-green" style="width:100%"></div></div></div>
+            </div>
+            <div class="char-tags"><span class="char-tag">Boss</span><span class="char-tag">Void</span><span class="char-tag">Unkillable</span></div>
+          </div>
+        </div>
+
+        <!-- Lyra Ashwind -->
+        <div class="char-card reveal" style="animation-delay:.3s" onclick="showToast('Lyra Ashwind — Added to v2.4')">
+          <div class="char-banner">
+            <div class="char-avatar-bg" style="background:linear-gradient(135deg,#001a00,#003010,#005030);"></div>
+            <div class="char-avatar-overlay"></div>
+            <div class="char-avatar-symbol">🌿</div>
+            <div class="char-rarity rarity-epic">Epic <span class="new-badge">NEW</span></div>
+          </div>
+          <div class="char-body">
+            <div class="char-class-tag">Wind Sage · Ally</div>
+            <div class="char-name">Lyra Ashwind</div>
+            <div class="char-desc">A wandering sage who breathes life into broken swords. Her blade, Verdant Echo, sings with the wind of a lost forest.</div>
+            <div class="char-stats">
+              <div class="cstat"><div class="cstat-label">Strength</div><div class="cstat-bar"><div class="cstat-fill fill-red" style="width:48%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Agility</div><div class="cstat-bar"><div class="cstat-fill fill-gold" style="width:82%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Magic</div><div class="cstat-bar"><div class="cstat-fill fill-blue" style="width:93%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Endurance</div><div class="cstat-bar"><div class="cstat-fill fill-green" style="width:65%"></div></div></div>
+            </div>
+            <div class="char-tags"><span class="char-tag">Healer</span><span class="char-tag">Support</span><span class="char-tag">Magic</span></div>
+          </div>
+        </div>
+
+        <!-- Torvin Brasshammer -->
+        <div class="char-card reveal" style="animation-delay:.4s" onclick="showToast('Torvin — The Ironclad Tank')">
+          <div class="char-banner">
+            <div class="char-avatar-bg" style="background:linear-gradient(135deg,#1a0800,#2a1200,#3a1a00);"></div>
+            <div class="char-avatar-overlay"></div>
+            <div class="char-avatar-symbol">🛡️</div>
+            <div class="char-rarity rarity-rare">Rare</div>
+          </div>
+          <div class="char-body">
+            <div class="char-class-tag">Forge Knight · Tank</div>
+            <div class="char-name">Torvin Brasshammer</div>
+            <div class="char-desc">Dwarf-born ironsmith whose war hammer has blocked a thousand blows. The forge sings in his veins.</div>
+            <div class="char-stats">
+              <div class="cstat"><div class="cstat-label">Strength</div><div class="cstat-bar"><div class="cstat-fill fill-red" style="width:85%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Agility</div><div class="cstat-bar"><div class="cstat-fill fill-gold" style="width:30%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Magic</div><div class="cstat-bar"><div class="cstat-fill fill-blue" style="width:20%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Endurance</div><div class="cstat-bar"><div class="cstat-fill fill-green" style="width:99%"></div></div></div>
+            </div>
+            <div class="char-tags"><span class="char-tag">Tank</span><span class="char-tag">Slow</span><span class="char-tag">Fortress</span></div>
+          </div>
+        </div>
+
+        <!-- Zira Ghostedge -->
+        <div class="char-card reveal" style="animation-delay:.5s" onclick="showToast('Zira — Master of Shadows')">
+          <div class="char-banner">
+            <div class="char-avatar-bg" style="background:linear-gradient(135deg,#080008,#160020,#200030);"></div>
+            <div class="char-avatar-overlay"></div>
+            <div class="char-avatar-symbol">🗡️</div>
+            <div class="char-rarity rarity-uncommon">Uncommon</div>
+          </div>
+          <div class="char-body">
+            <div class="char-class-tag">Shadow Rogue · Assassin</div>
+            <div class="char-name">Zira Ghostedge</div>
+            <div class="char-desc">A former court spy turned blade dancer. Her knives leave wounds that exist between moments in time.</div>
+            <div class="char-stats">
+              <div class="cstat"><div class="cstat-label">Strength</div><div class="cstat-bar"><div class="cstat-fill fill-red" style="width:58%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Agility</div><div class="cstat-bar"><div class="cstat-fill fill-gold" style="width:95%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Magic</div><div class="cstat-bar"><div class="cstat-fill fill-blue" style="width:60%"></div></div></div>
+              <div class="cstat"><div class="cstat-label">Endurance</div><div class="cstat-bar"><div class="cstat-fill fill-green" style="width:45%"></div></div></div>
+            </div>
+            <div class="char-tags"><span class="char-tag">Stealth</span><span class="char-tag">Critical</span><span class="char-tag">Burst</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── WEAPONS TAB ──────────────────────────────────────── -->
+    <div class="wiki-panel" id="panel-weapons">
+      <div class="section-header reveal">
+        <span class="section-tag">// Armory</span>
+        <h2 class="section-title">The <em>Sacred Arsenal</em></h2>
+        <div class="section-line"><div class="section-line-icon"></div></div>
+        <p class="section-desc">120 legendary blades — each with a soul, a voice, and a hunger. Choose wisely; they choose you back.</p>
+      </div>
+
+      <div class="weapons-filter">
+        <button class="filter-btn active" onclick="filterWeapons('all',this)">All Types</button>
+        <button class="filter-btn" onclick="filterWeapons('greatsword',this)">Greatsword</button>
+        <button class="filter-btn" onclick="filterWeapons('katana',this)">Katana</button>
+        <button class="filter-btn" onclick="filterWeapons('dagger',this)">Dagger</button>
+        <button class="filter-btn" onclick="filterWeapons('hammer',this)">Hammer</button>
+        <button class="filter-btn" onclick="filterWeapons('arcane',this)">Arcane Blade</button>
+      </div>
+
+      <div class="weapons-grid" id="weapons-grid">
+        <div class="weapon-card reveal" data-type="greatsword" onclick="showToast('Excalion — ATK 998 · Chosen Blade')">
+          <div class="weapon-icon" data-tip="Legendary">⚔️</div>
+          <div class="weapon-info">
+            <div class="weapon-type">Greatsword · Legendary</div>
+            <div class="weapon-name">Excalion, The Choosing Blade</div>
+            <div class="weapon-desc">The first sword to achieve sentience. Selects its own wielder. Cannot be stolen.</div>
+            <div class="weapon-power">ATK <span class="power-val">998</span> · Soul Bound · Divine</div>
+          </div>
+        </div>
+        <div class="weapon-card reveal" data-type="katana" onclick="showToast('Dawnbreaker — ATK 780 · Solar Ignition')">
+          <div class="weapon-icon" data-tip="Epic">🌅</div>
+          <div class="weapon-info">
+            <div class="weapon-type">Katana · Epic</div>
+            <div class="weapon-name">Dawnbreaker</div>
+            <div class="weapon-desc">Forged at first light on the Solstice Peak. Each strike releases a solar burst that ignites the air.</div>
+            <div class="weapon-power">ATK <span class="power-val">780</span> · Fire +65 · Solar</div>
+          </div>
+        </div>
+        <div class="weapon-card reveal" data-type="dagger" onclick="showToast('Shadowfang — ATK 450 · Twin Daggers')">
+          <div class="weapon-icon" data-tip="Epic">🗡️</div>
+          <div class="weapon-info">
+            <div class="weapon-type">Dagger Pair · Epic</div>
+            <div class="weapon-name">Shadowfang Twins</div>
+            <div class="weapon-desc">Matched obsidian daggers that whisper warnings to their wielder. Attacks phase through light armor.</div>
+            <div class="weapon-power">ATK <span class="power-val">450×2</span> · Shadow · Phase</div>
+          </div>
+        </div>
+        <div class="weapon-card reveal" data-type="hammer" onclick="showToast('Ironheart — ATK 860 · Earthquake Strike')">
+          <div class="weapon-icon" data-tip="Rare">🔨</div>
+          <div class="weapon-info">
+            <div class="weapon-type">War Hammer · Rare</div>
+            <div class="weapon-name">Ironheart Maul</div>
+            <div class="weapon-desc">Heavier than five men, lighter than regret. Its impact sends seismic waves in a 10-meter radius.</div>
+            <div class="weapon-power">ATK <span class="power-val">860</span> · Earth +40 · Shatter</div>
+          </div>
+        </div>
+        <div class="weapon-card reveal" data-type="arcane" onclick="showToast('Moonscribe — ATK 620 · Lunar Sigils')">
+          <div class="weapon-icon" data-tip="Legendary">🌙</div>
+          <div class="weapon-info">
+            <div class="weapon-type">Arcane Blade · Legendary</div>
+            <div class="weapon-name">Moonscribe</div>
+            <div class="weapon-desc">Sera's signature weapon — writes lunar sigils with each slash that activate at the next full moon.</div>
+            <div class="weapon-power">ATK <span class="power-val">620</span> · Magic +110 · Lunar</div>
+          </div>
+        </div>
+        <div class="weapon-card reveal" data-type="greatsword" onclick="showToast('Voidrender — ATK 999+ · Cursed')">
+          <div class="weapon-icon" data-tip="Cursed">🌑</div>
+          <div class="weapon-info">
+            <div class="weapon-type">Greatsword · Cursed Legendary</div>
+            <div class="weapon-name">Voidrender</div>
+            <div class="weapon-desc">Valdris's apocalyptic blade. Drinking the wielder's life force, it grows more powerful with each kill.</div>
+            <div class="weapon-power">ATK <span class="power-val">∞</span> · Void · Life Drain</div>
+          </div>
+        </div>
+        <div class="weapon-card reveal" data-type="arcane" onclick="showToast('Verdant Echo — ATK 390 · Healing Pulses')">
+          <div class="weapon-icon" data-tip="Epic">🌿</div>
+          <div class="weapon-info">
+            <div class="weapon-type">Arcane Blade · Epic</div>
+            <div class="weapon-name">Verdant Echo <span class="new-badge">NEW</span></div>
+            <div class="weapon-desc">Lyra's weapon of living wood. Heals allies within its resonant field with every swing.</div>
+            <div class="weapon-power">ATK <span class="power-val">390</span> · Heal +80 · Nature</div>
+          </div>
+        </div>
+        <div class="weapon-card reveal" data-type="katana" onclick="showToast('Crimson Vow — ATK 710 · Blood Bond')">
+          <div class="weapon-icon" data-tip="Rare">🔴</div>
+          <div class="weapon-info">
+            <div class="weapon-type">Katana · Rare</div>
+            <div class="weapon-name">Crimson Vow</div>
+            <div class="weapon-desc">Bonded with its wielder's blood. Grows stronger as the wielder takes damage. A blade born from sacrifice.</div>
+            <div class="weapon-power">ATK <span class="power-val">710</span> · Blood · Berserker</div>
+          </div>
+        </div>
+        <div class="weapon-card reveal" data-type="dagger" onclick="showToast('Timeshard — ATK 340 · Rewind Strike')">
+          <div class="weapon-icon" data-tip="Epic">⏳</div>
+          <div class="weapon-info">
+            <div class="weapon-type">Dagger · Epic</div>
+            <div class="weapon-name">Timeshard</div>
+            <div class="weapon-desc">A blade that exists 3 seconds ahead in time. Attacks land before the wielder makes them.</div>
+            <div class="weapon-power">ATK <span class="power-val">340</span> · Time · Precognition</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── WORLD TAB ────────────────────────────────────────── -->
+    <div class="wiki-panel" id="panel-world">
+      <div class="section-header reveal">
+        <span class="section-tag">// World Atlas</span>
+        <h2 class="section-title">The <em>Realm of Swords</em></h2>
+        <div class="section-line"><div class="section-line-icon"></div></div>
+        <p class="section-desc">Fourteen regions united by ancient blade-craft and torn apart by the Void's creeping hunger.</p>
+      </div>
+
+      <!-- Stylized Map -->
+      <div class="map-container reveal" style="margin-bottom:32px;">
+        <svg class="map-svg" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+          <!-- Ocean BG -->
+          <rect width="800" height="450" fill="#06080f"/>
+          <rect width="800" height="450" fill="url(#ocean-grad)" opacity="0.5"/>
+
+          <!-- Grid lines -->
+          <g stroke="#c9a84c" stroke-width="0.3" opacity="0.06">
+            <line x1="0" y1="75" x2="800" y2="75"/>
+            <line x1="0" y1="150" x2="800" y2="150"/>
+            <line x1="0" y1="225" x2="800" y2="225"/>
+            <line x1="0" y1="300" x2="800" y2="300"/>
+            <line x1="0" y1="375" x2="800" y2="375"/>
+            <line x1="100" y1="0" x2="100" y2="450"/>
+            <line x1="200" y1="0" x2="200" y2="450"/>
+            <line x1="300" y1="0" x2="300" y2="450"/>
+            <line x1="400" y1="0" x2="400" y2="450"/>
+            <line x1="500" y1="0" x2="500" y2="450"/>
+            <line x1="600" y1="0" x2="600" y2="450"/>
+            <line x1="700" y1="0" x2="700" y2="450"/>
+          </g>
+
+          <!-- Continent shapes -->
+          <path d="M80,60 Q200,30 320,80 Q440,110 460,200 Q480,290 380,330 Q280,370 200,350 Q100,330 70,260 Q40,190 80,60Z"
+                fill="#161830" stroke="#c9a84c" stroke-width="1.5" opacity="0.9"/>
+          <path d="M480,80 Q580,50 680,100 Q750,140 740,230 Q730,320 660,360 Q580,400 520,360 Q460,310 460,240 Q450,150 480,80Z"
+                fill="#161830" stroke="#c9a84c" stroke-width="1.5" opacity="0.9"/>
+          <path d="M180,370 Q240,340 300,380 Q330,410 300,435 Q250,450 200,430 Q170,415 180,370Z"
+                fill="#161830" stroke="#c9a84c" stroke-width="1.2" opacity="0.8"/>
+
+          <!-- Location pins -->
+          <g class="map-pin" onclick="showToast('Paradise City — The golden capital')" transform="translate(220,180)">
+            <circle r="10" fill="#c9a84c" opacity="0.2"/>
+            <circle r="5" fill="#c9a84c"/>
+            <circle r="2" fill="#f0d080"/>
+            <text y="-16" text-anchor="middle" fill="#c9a84c" font-size="9" font-family="Cinzel,serif" letter-spacing="1">PARADISE CITY</text>
+          </g>
+          <g class="map-pin" onclick="showToast('The Eternal Forge — Birthplace of sentient swords')" transform="translate(340,260)">
+            <circle r="8" fill="#c0392b" opacity="0.2"/>
+            <circle r="4" fill="#c0392b"/>
+            <text y="-14" text-anchor="middle" fill="#c0392b" font-size="8" font-family="Cinzel,serif" letter-spacing="0.5">ETERNAL FORGE</text>
+          </g>
+          <g class="map-pin" onclick="showToast('Crystal Caves — Home to ice elementals')" transform="translate(150,130)">
+            <circle r="7" fill="#5090e0" opacity="0.2"/>
+            <circle r="3.5" fill="#5090e0"/>
+            <text y="-12" text-anchor="middle" fill="#5090e0" font-size="8" font-family="Cinzel,serif">CRYSTAL CAVES</text>
+          </g>
+          <g class="map-pin" onclick="showToast('Void Wastes — Forbidden zone, max danger')" transform="translate(590,200)">
+            <circle r="9" fill="#8000ff" opacity="0.2"/>
+            <circle r="5" fill="#8000ff"/>
+            <text y="-14" text-anchor="middle" fill="#aa50ff" font-size="8" font-family="Cinzel,serif">VOID WASTES</text>
+          </g>
+          <g class="map-pin" onclick="showToast('Ashwood — Ancient forest region')" transform="translate(580,300)">
+            <circle r="7" fill="#40c080" opacity="0.2"/>
+            <circle r="3.5" fill="#40c080"/>
+            <text y="-12" text-anchor="middle" fill="#40c080" font-size="8" font-family="Cinzel,serif">ASHWOOD</text>
+          </g>
+          <g class="map-pin" onclick="showToast('Shadow Citadel — Valdris\'s fortress')" transform="translate(680,150)">
+            <circle r="8" fill="#ff006e" opacity="0.3"/>
+            <circle r="4" fill="#ff006e"/>
+            <circle r="8" fill="none" stroke="#ff006e" stroke-width="1" opacity="0.5"/>
+            <text y="-14" text-anchor="middle" fill="#ff006e" font-size="8" font-family="Cinzel,serif">SHADOW CITADEL</text>
+          </g>
+          <g class="map-pin" onclick="showToast('Ironspine Mountains — Torvin\'s homeland')" transform="translate(105,220)">
+            <circle r="6" fill="#b8a060" opacity="0.2"/>
+            <circle r="3" fill="#b8a060"/>
+            <text y="-11" text-anchor="middle" fill="#b8a060" font-size="7.5" font-family="Cinzel,serif">IRONSPINE MTS</text>
+          </g>
+
+          <!-- Map border -->
+          <rect width="800" height="450" fill="none" stroke="#c9a84c" stroke-width="1.5" opacity="0.2"/>
+          <rect x="10" y="10" width="780" height="430" fill="none" stroke="#c9a84c" stroke-width="0.5" opacity="0.1"/>
+
+          <!-- Corner ornaments -->
+          <g stroke="#c9a84c" stroke-width="1" opacity="0.4">
+            <line x1="10" y1="10" x2="30" y2="10"/><line x1="10" y1="10" x2="10" y2="30"/>
+            <line x1="790" y1="10" x2="770" y2="10"/><line x1="790" y1="10" x2="790" y2="30"/>
+            <line x1="10" y1="440" x2="30" y2="440"/><line x1="10" y1="440" x2="10" y2="420"/>
+            <line x1="790" y1="440" x2="770" y2="440"/><line x1="790" y1="440" x2="790" y2="420"/>
+          </g>
+
+          <!-- Title -->
+          <text x="400" y="428" text-anchor="middle" fill="#c9a84c" font-size="10" opacity="0.5" font-family="Cinzel,serif" letter-spacing="4">THE REALM OF SWORD PARADISE</text>
+
+          <defs>
+            <radialGradient id="ocean-grad" cx="50%" cy="50%" r="70%">
+              <stop offset="0%" stop-color="#1a1a40" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#060810" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <div class="map-legend reveal">
+        <div class="legend-item"><div class="legend-dot" style="background:#c9a84c;"></div>Capital City</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#c0392b;"></div>Landmark</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#5090e0;"></div>Dungeon</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#40c080;"></div>Region</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ff006e;box-shadow:0 0 6px #ff006e;"></div>Danger Zone</div>
+      </div>
+
+      <div style="height:40px;"></div>
+
+      <div class="world-grid">
+        <div class="location-card reveal" onclick="showToast('Paradise City — Pop. 240,000')">
+          <div class="loc-banner">
+            <div class="loc-bg" style="background:linear-gradient(135deg,#1a1000,#2a1800,#3a2400);"></div>
+            <div class="loc-gradient"></div>
+            <span class="loc-zone">⭐ Capital · Level 1–20</span>
+          </div>
+          <div class="loc-body">
+            <div class="loc-name">Paradise City</div>
+            <div class="loc-desc">The golden heart of the realm, where sentient swords are registered and warriors earn their rank before the Grand Council.</div>
+            <div class="loc-meta">
+              <div class="loc-meta-item"><div class="loc-meta-dot danger-low"></div>Safe Zone</div>
+              <div class="loc-meta-item">⚔ 12 Quests</div>
+              <div class="loc-meta-item">🏪 8 Vendors</div>
+            </div>
+          </div>
+        </div>
+        <div class="location-card reveal" onclick="showToast('Eternal Forge — Weapon crafting zone')">
+          <div class="loc-banner">
+            <div class="loc-bg" style="background:linear-gradient(135deg,#200000,#400800,#601000);"></div>
+            <div class="loc-gradient"></div>
+            <span class="loc-zone">🔥 Forge · Level 40–70</span>
+          </div>
+          <div class="loc-body">
+            <div class="loc-name">The Eternal Forge</div>
+            <div class="loc-desc">An ancient volcanic crater where the First Swords were born. The only place one can create a weapon capable of sentience.</div>
+            <div class="loc-meta">
+              <div class="loc-meta-item"><div class="loc-meta-dot danger-high"></div>High Danger</div>
+              <div class="loc-meta-item">⚔ 6 Quests</div>
+              <div class="loc-meta-item">🔨 Crafting Hub</div>
+            </div>
+          </div>
+        </div>
+        <div class="location-card reveal" onclick="showToast('Void Wastes — Enter at your peril')">
+          <div class="loc-banner">
+            <div class="loc-bg" style="background:linear-gradient(135deg,#0a0020,#150030,#200040);"></div>
+            <div class="loc-gradient"></div>
+            <span class="loc-zone">☠ Endgame · Level 90+</span>
+          </div>
+          <div class="loc-body">
+            <div class="loc-name">The Void Wastes</div>
+            <div class="loc-desc">Where Valdris unmade the sky. A fractured landscape of floating obsidian and screaming weapons with shattered souls.</div>
+            <div class="loc-meta">
+              <div class="loc-meta-item"><div class="loc-meta-dot danger-extreme"></div>Extreme Danger</div>
+              <div class="loc-meta-item">⚔ 3 Quests</div>
+              <div class="loc-meta-item">💀 No Respawn</div>
+            </div>
+          </div>
+        </div>
+        <div class="location-card reveal" onclick="showToast('Crystal Caves — Ice element zone')">
+          <div class="loc-banner">
+            <div class="loc-bg" style="background:linear-gradient(135deg,#001030,#002050,#003060);"></div>
+            <div class="loc-gradient"></div>
+            <span class="loc-zone">❄ Dungeon · Level 25–45</span>
+          </div>
+          <div class="loc-body">
+            <div class="loc-name">Crystal Caves</div>
+            <div class="loc-desc">A labyrinthine network of ice-crystal caverns where blades freeze solid and only fire-tempered steel can survive.</div>
+            <div class="loc-meta">
+              <div class="loc-meta-item"><div class="loc-meta-dot danger-med"></div>Medium Danger</div>
+              <div class="loc-meta-item">⚔ 9 Quests</div>
+              <div class="loc-meta-item">💎 Rare Drops</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BESTIARY TAB ──────────────────────────────────────── -->
+    <div class="wiki-panel" id="panel-bestiary">
+      <div class="section-header reveal">
+        <span class="section-tag">// Monster Encyclopedia</span>
+        <h2 class="section-title">The <em>Bestiary</em></h2>
+        <div class="section-line"><div class="section-line-icon"></div></div>
+        <p class="section-desc">Every creature that prowls the realm — from common blade-rats to the Void Colossus.</p>
+      </div>
+
+      <div class="bestiary-grid">
+        <div class="creature-card reveal" onclick="showToast('Forgeborn — Common enemy, Forge Shard drops')">
+          <span class="creature-level">Lv <em>12–18</em></span>
+          <span class="creature-emoji">🤖</span>
+          <div class="creature-class">Construct</div>
+          <div class="creature-name">Forgeborn Sentinel</div>
+          <div class="creature-desc">Iron golems awakened by the forge's rage. Slow but nearly impenetrable without a fire-tempered blade.</div>
+          <div class="creature-drops">DROP: <span>Forge Shard</span>, Iron Core</div>
+        </div>
+        <div class="creature-card reveal" style="animation-delay:.1s" onclick="showToast('Moonwraith — Agile, weak to light')">
+          <span class="creature-level">Lv <em>30–45</em></span>
+          <span class="creature-emoji">👻</span>
+          <div class="creature-class">Spectral</div>
+          <div class="creature-name">Moonwraith</div>
+          <div class="creature-desc">Spirits of warriors killed by moonlit blades. Phase through physical attacks unless your weapon is enchanted.</div>
+          <div class="creature-drops">DROP: <span>Moon Essence</span>, Soul Thread</div>
+        </div>
+        <div class="creature-card reveal" style="animation-delay:.2s" onclick="showToast('Void Drake — Endgame flyer')">
+          <span class="creature-level">Lv <em>80–95</em></span>
+          <span class="creature-emoji">🐲</span>
+          <div class="creature-class">Void Beast · Elite</div>
+          <div class="creature-name">Void Drake</div>
+          <div class="creature-desc">Dragons twisted by Valdris's corruption. Their breath doesn't burn — it unmakes what it touches, forever.</div>
+          <div class="creature-drops">DROP: <span>Void Scale</span>, Dragon Heart</div>
+        </div>
+        <div class="creature-card reveal" style="animation-delay:.3s" onclick="showToast('Crystalfang Wolf — Ice-type pack hunter')">
+          <span class="creature-level">Lv <em>22–35</em></span>
+          <span class="creature-emoji">🐺</span>
+          <div class="creature-class">Beast</div>
+          <div class="creature-name">Crystalfang Wolf</div>
+          <div class="creature-desc">Pack hunters of the Crystal Caves with jaws that shatter normal blades on contact. Hunt in groups of 6.</div>
+          <div class="creature-drops">DROP: <span>Crystal Fang</span>, Wolf Pelt</div>
+        </div>
+        <div class="creature-card reveal" style="animation-delay:.4s" onclick="showToast('The Colossus — World Boss, weekly reset')">
+          <span class="creature-level">Lv <em>100 ★</em></span>
+          <span class="creature-emoji">⚫</span>
+          <div class="creature-class">World Boss · Void</div>
+          <div class="creature-name">The Colossus of Nothing</div>
+          <div class="creature-desc">A walking absence — a hole in reality shaped like a giant. Requires 40 players. Resets weekly. Drops unique gear.</div>
+          <div class="creature-drops">DROP: <span>Void Crown</span>, Nothingness Fragment</div>
+        </div>
+        <div class="creature-card reveal" style="animation-delay:.5s" onclick="showToast('Bladewing — Flying agile threat')">
+          <span class="creature-level">Lv <em>50–65</em></span>
+          <span class="creature-emoji">🦅</span>
+          <div class="creature-class">Aerial · Uncommon</div>
+          <div class="creature-name">Bladewing Raptor</div>
+          <div class="creature-desc">Raptors with feathers sharp as razors. Each wing-strike is an actual sword slash. Airborne and fast.</div>
+          <div class="creature-drops">DROP: <span>Razor Feather</span>, Wind Gem</div>
+        </div>
+        <div class="creature-card reveal" style="animation-delay:.6s" onclick="showToast('Sandreaver — Desert zone enemy')">
+          <span class="creature-level">Lv <em>38–52</em></span>
+          <span class="creature-emoji">🦂</span>
+          <div class="creature-class">Insectoid</div>
+          <div class="creature-name">Sandreaver</div>
+          <div class="creature-desc">Giant scorpions whose tails are serrated blades. Burrow underground between attacks. Deadly in open terrain.</div>
+          <div class="creature-drops">DROP: <span>Chitin Blade</span>, Venom Sac</div>
+        </div>
+        <div class="creature-card reveal" style="animation-delay:.7s" onclick="showToast('Ashwood Treant — Lyra\'s forest guardian')">
+          <span class="creature-level">Lv <em>15–28</em></span>
+          <span class="creature-emoji">🌳</span>
+          <div class="creature-class">Nature · Neutral</div>
+          <div class="creature-name">Ashwood Treant</div>
+          <div class="creature-desc">Ancient forest guardians. Hostile only when the forest is threatened. Lyra can commune with them peacefully.</div>
+          <div class="creature-drops">DROP: <span>Living Wood</span>, Forest Heart</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── QUESTS TAB ───────────────────────────────────────── -->
+    <div class="wiki-panel" id="panel-quests">
+      <div class="section-header reveal">
+        <span class="section-tag">// Quest Log</span>
+        <h2 class="section-title">Tales <em>Unfinished</em></h2>
+        <div class="section-line"><div class="section-line-icon"></div></div>
+        <p class="section-desc">The realm's greatest stories await completion. Some quests change the world — permanently.</p>
+      </div>
+
+      <div class="quests-layout">
+        <div class="quest-list">
+          <h3 style="font-family:'Cinzel',serif;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-dim);margin-bottom:16px;">Main Story Arc</h3>
+
+          <div class="quest-item main reveal" onclick="showToast('The Choosing — Act 1 Main Quest')">
+            <div class="quest-header">
+              <span class="quest-type main">Main</span>
+              <div class="quest-name">The Choosing</div>
+            </div>
+            <div class="quest-desc">Excalion has selected you. Journey to Paradise City before the Void reaches the gates. The sword will not wait.</div>
+            <div class="quest-reward">⭐ Reward: <span class="quest-reward-val">5,000 XP · Excalion Scabbard</span></div>
+          </div>
+
+          <div class="quest-item main reveal" onclick="showToast('Moonblade — Act 2 companion quest')">
+            <div class="quest-header">
+              <span class="quest-type main">Main</span>
+              <div class="quest-name">The Moonblade's Grief</div>
+            </div>
+            <div class="quest-desc">Sera Moonblade has been silent for three days. Venture into the Ghost Plains to discover the source of her sorrow.</div>
+            <div class="quest-reward">⭐ Reward: <span class="quest-reward-val">8,000 XP · Unlock Sera</span></div>
+          </div>
+
+          <div class="quest-item main reveal" onclick="showToast('The Unmaking — Act 3 epic quest')">
+            <div class="quest-header">
+              <span class="quest-type main">Main</span>
+              <div class="quest-name">The Unmaking Begins</div>
+            </div>
+            <div class="quest-desc">Valdris has shattered the Moongate. Gather all six Blade-Saints before the Void consumes the realm's final light.</div>
+            <div class="quest-reward">⭐ Reward: <span class="quest-reward-val">20,000 XP · Title: Blade-Saint</span></div>
+          </div>
+
+          <div class="quest-item main reveal" onclick="showToast('Final Trial — Endgame main quest')">
+            <div class="quest-header">
+              <span class="quest-type main">Main</span>
+              <div class="quest-name">Paradise's Final Trial <span class="new-badge">NEW</span></div>
+            </div>
+            <div class="quest-desc">Enter the Shadow Citadel. The fate of every sentient sword in existence rests on the outcome of this battle.</div>
+            <div class="quest-reward">⭐ Reward: <span class="quest-reward-val">50,000 XP · Wings of Paradise</span></div>
+          </div>
+        </div>
+
+        <div class="quest-list">
+          <h3 style="font-family:'Cinzel',serif;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin-bottom:16px;">Side Quests & Daily</h3>
+
+          <div class="quest-item side reveal" onclick="showToast('The Rusted Blade — Weapon rescue quest')">
+            <div class="quest-header">
+              <span class="quest-type side">Side</span>
+              <div class="quest-name">The Rusted Blade</div>
+            </div>
+            <div class="quest-desc">A forgotten sentient sword is slowly dying of rust in the old fortress. Save it before its consciousness fades.</div>
+            <div class="quest-reward">🗡 Reward: <span class="quest-reward-val">2,400 XP · Rustbreaker Companion</span></div>
+          </div>
+
+          <div class="quest-item side reveal" onclick="showToast('Torvin\'s Debt — Dwarf companion unlock')">
+            <div class="quest-header">
+              <span class="quest-type side">Side</span>
+              <div class="quest-name">Torvin's Honour Debt</div>
+            </div>
+            <div class="quest-desc">Torvin Brasshammer owes a war-debt to a ghost. Resolve his past to unlock him as a permanent party member.</div>
+            <div class="quest-reward">🗡 Reward: <span class="quest-reward-val">3,800 XP · Unlock Torvin</span></div>
+          </div>
+
+          <div class="quest-item daily reveal" onclick="showToast('Forge Trial — Resets every day')">
+            <div class="quest-header">
+              <span class="quest-type daily">Daily</span>
+              <div class="quest-name">Trial of the Forge</div>
+            </div>
+            <div class="quest-desc">Survive three waves of Forgeborn Sentinels without taking more than 30% damage. Resets at dawn.</div>
+            <div class="quest-reward">⚡ Reward: <span class="quest-reward-val">500 XP · 2× Forge Shard</span></div>
+          </div>
+
+          <div class="quest-item daily reveal" onclick="showToast('Moon Harvest — Moonlit gathering quest')">
+            <div class="quest-header">
+              <span class="quest-type daily">Daily</span>
+              <div class="quest-name">Moon Harvest</div>
+            </div>
+            <div class="quest-desc">Collect 10 Moon Essence from Moonwraiths during the night cycle. Only valid between dusk and dawn.</div>
+            <div class="quest-reward">⚡ Reward: <span class="quest-reward-val">350 XP · Moon Crystal</span></div>
+          </div>
+
+          <div class="quest-item side reveal" onclick="showToast('Echo of Verdant — Lyra companion quest')">
+            <div class="quest-header">
+              <span class="quest-type side">Side</span>
+              <div class="quest-name">Echo of Verdant <span class="new-badge">NEW</span></div>
+            </div>
+            <div class="quest-desc">Lyra hears her lost forest calling. Journey with her to Ashwood to face the memory of what she sacrificed.</div>
+            <div class="quest-reward">🗡 Reward: <span class="quest-reward-val">4,200 XP · Verdant Bond passive</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LORE TAB ─────────────────────────────────────────── -->
+    <div class="wiki-panel" id="panel-lore">
+      <div class="section-header reveal">
+        <span class="section-tag">// Chronicles</span>
+        <h2 class="section-title">The <em>Ancient Chronicles</em></h2>
+        <div class="section-line"><div class="section-line-icon"></div></div>
+        <p class="section-desc">Four thousand years of history, written in the steel of legends past.</p>
+      </div>
+
+      <div class="lore-grid">
+        <div class="lore-block reveal">
+          <div class="lore-block-title">The First Age of Steel</div>
+          <p class="lore-text">Before the realm had a name, there was only the Forge — a wound in the earth that bled molten light. The first warriors who stumbled upon it didn't understand what they had found: a place where intention and iron could merge into something alive.</p>
+          <div class="lore-quote">
+            "We did not make the swords. We merely asked the fire to make them with us."
+            <cite>— Inscription, Eternal Forge, Year 0</cite>
+          </div>
+          <p class="lore-text">The First Twelve blades born from the Forge were not weapons — they were companions. Each carried a fragment of the maker's soul, and in return, they granted strength beyond any mortal limit.</p>
+        </div>
+
+        <div class="lore-block reveal">
+          <div class="lore-block-title">The Rise of Valdris</div>
+          <p class="lore-text">Three centuries after the Golden Age, Valdris the Unbroken was paradise's greatest champion. He had bonded with eleven sentient swords — an unheard-of feat — and used their collective power to drive back three invasions.</p>
+          <p class="lore-text">When the Twelfth Sword — Voidrender — chose him, no one celebrated. The elders wept. Voidrender was the only blade born from grief rather than hope, forged in the moment the First Maker lost everything.</p>
+          <div class="lore-quote">
+            "A sword born from loss feeds only on loss. Feed it long enough, and it feeds on you."
+            <cite>— The Elder Council, Year 298</cite>
+          </div>
+        </div>
+
+        <div class="lore-block reveal" style="grid-column: 1 / -1;">
+          <div class="lore-block-title">The Void War &amp; Present Day</div>
+          <p class="lore-text">The Void War lasted forty years. Valdris, consumed by Voidrender, turned his eleven companion blades against their wielders one by one — their souls harvested to fuel his army of shattered weapons. The paradise the realm had known crumbled.</p>
+          <p class="lore-text">But something unexpected happened on the Day of Ruin: Excalion — the oldest sentient sword, the Choosing Blade — disappeared. For centuries it lay dormant, waiting. When Kael Ironwind wandered into an unremarkable ruin on an unremarkable morning, Excalion awakened.</p>
+          <p class="lore-text">The rest, as they say, is not yet history. The story of Sword Paradise is being written now — in every battle, every choice, every bond between warrior and blade.</p>
+        </div>
+      </div>
+
+      <div style="height:40px;"></div>
+
+      <!-- Timeline -->
+      <div class="section-header">
+        <span class="section-tag">// Timeline</span>
+        <h3 class="section-title" style="font-size:26px;">Chronicle <em>of Ages</em></h3>
+      </div>
+
+      <div class="timeline reveal">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">Year 0 — The First Age</div>
+          <div class="timeline-title">The Forge Awakens</div>
+          <div class="timeline-text">The Eternal Forge opens. The First Twelve sentient swords are born. The paradise era begins with the founding of the Blade Brotherhood.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">Year 148 — The Golden Age</div>
+          <div class="timeline-title">Paradise City Founded</div>
+          <div class="timeline-text">Warriors and their sentient blades build the golden city. Trade between the 14 regions flourishes. The Order of Eternal Edge is established.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">Year 297 — The Turning</div>
+          <div class="timeline-title">Valdris Bonds with Voidrender</div>
+          <div class="timeline-text">The Twelfth Sword, Voidrender, emerges from the deep forge and chooses Valdris. The Elder Council's warnings go unheeded.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">Year 300–340 — The Void War</div>
+          <div class="timeline-title">Forty Years of Darkness</div>
+          <div class="timeline-text">Valdris wages war against the realm. Eleven sacred blades are shattered. Excalion disappears on the Day of Ruin.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">Year 728 — Present Day</div>
+          <div class="timeline-title">Excalion Chooses Again</div>
+          <div class="timeline-text">Kael Ironwind discovers Excalion. The realm's hope is rekindled. The journey to restore paradise — and stop Valdris's return — begins now.</div>
+        </div>
+      </div>
+
+      <div style="height:40px;"></div>
+
+      <!-- Skills / Abilities -->
+      <div class="section-header">
+        <span class="section-tag">// Combat System</span>
+        <h3 class="section-title" style="font-size:26px;">Core <em>Abilities</em></h3>
+      </div>
+
+      <div class="lore-grid">
+        <div class="lore-block reveal">
+          <div class="lore-block-title">Kael's Skill Tree</div>
+          <div class="skills-tree">
+            <div class="skill-row">
+              <div class="skill-icon">🌅</div>
+              <div class="skill-info">
+                <div class="skill-name">Dawnstrike</div>
+                <div class="skill-desc">A radiant slash that deals bonus damage to void enemies and staggers elites.</div>
+              </div>
+              <div class="skill-mp">45 MP</div>
+            </div>
+            <div class="skill-row">
+              <div class="skill-icon">⚡</div>
+              <div class="skill-info">
+                <div class="skill-name">Ironwind Rush</div>
+                <div class="skill-desc">Dash forward 12 meters, striking all enemies in path with three rapid slashes.</div>
+              </div>
+              <div class="skill-mp">60 MP</div>
+            </div>
+            <div class="skill-row">
+              <div class="skill-icon">🔱</div>
+              <div class="skill-info">
+                <div class="skill-name">Excalion's Will</div>
+                <div class="skill-desc">Channel Excalion's full power: 10-second invincibility + 300% damage. 5-min cooldown.</div>
+              </div>
+              <div class="skill-mp">200 MP</div>
+            </div>
+            <div class="skill-row">
+              <div class="skill-icon">🛡️</div>
+              <div class="skill-info">
+                <div class="skill-name">Blade Parry</div>
+                <div class="skill-desc">Perfect-timed block reflects 50% of damage back as a counterattack burst.</div>
+              </div>
+              <div class="skill-mp">20 MP</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lore-block reveal">
+          <div class="lore-block-title">Sera's Skill Tree</div>
+          <div class="skills-tree">
+            <div class="skill-row">
+              <div class="skill-icon">🌙</div>
+              <div class="skill-info">
+                <div class="skill-name">Lunar Sigil</div>
+                <div class="skill-desc">Leave a glowing rune on enemies that explodes at full moon phase for 500% damage.</div>
+              </div>
+              <div class="skill-mp">80 MP</div>
+            </div>
+            <div class="skill-row">
+              <div class="skill-icon">👤</div>
+              <div class="skill-info">
+                <div class="skill-name">Phase Step</div>
+                <div class="skill-desc">Become incorporeal for 3 seconds, passing through enemies and projectiles freely.</div>
+              </div>
+              <div class="skill-mp">35 MP</div>
+            </div>
+            <div class="skill-row">
+              <div class="skill-icon">💫</div>
+              <div class="skill-info">
+                <div class="skill-name">Moonblade Cascade</div>
+                <div class="skill-desc">Fires 8 crescent projectiles in an arc that all home on the nearest enemy simultaneously.</div>
+              </div>
+              <div class="skill-mp">120 MP</div>
+            </div>
+            <div class="skill-row">
+              <div class="skill-icon">🌫️</div>
+              <div class="skill-info">
+                <div class="skill-name">Ghost Veil</div>
+                <div class="skill-desc">Summon Sera's spectral duplicate to fight alongside her for 30 seconds.</div>
+              </div>
+              <div class="skill-mp">150 MP</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ══ SIDEBAR ══════════════════════════════════════════════ -->
+  <aside class="sidebar">
+
+    <div class="sidebar-block">
+      <div class="sidebar-title">Quick Navigation</div>
+      <ul class="sidebar-nav">
+        <li><a href="#" onclick="switchTab('characters');return false;">Characters <span class="count">38</span></a></li>
+        <li><a href="#" onclick="switchTab('weapons');return false;">Weapons <span class="count">120</span></a></li>
+        <li><a href="#" onclick="switchTab('world');return false;">Locations <span class="count">14</span></a></li>
+        <li><a href="#" onclick="switchTab('bestiary');return false;">Monsters <span class="count">86</span></a></li>
+        <li><a href="#" onclick="switchTab('quests');return false;">Quests <span class="count">74</span></a></li>
+        <li><a href="#" onclick="switchTab('lore');return false;">Lore Articles <span class="count">29</span></a></li>
+        <li><a href="#" onclick="showToast('Skills — 18 skill trees across 12 classes');return false;">Skill Trees <span class="count">18</span></a></li>
+        <li><a href="#" onclick="showToast('Patch Notes — v2.4 Crimson Sanctum');return false;">Patch Notes <span class="count">NEW</span></a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-block">
+      <div class="sidebar-title">Latest News</div>
+      <div class="news-list">
+        <div class="news-item">
+          <span class="news-date">JUN 01, 2026</span>
+          <div class="news-title" onclick="showToast('v2.4 launched — Eternal Forge region now open!')">v2.4 Crimson Sanctum Update Live</div>
+        </div>
+        <div class="news-item">
+          <span class="news-date">MAY 20, 2026</span>
+          <div class="news-title" onclick="showToast('Lyra Ashwind joins the roster!')">New Character: Lyra Ashwind Revealed</div>
+        </div>
+        <div class="news-item">
+          <span class="news-date">MAY 10, 2026</span>
+          <div class="news-title" onclick="showToast('World Boss returns — 40-player raid active')">Colossus of Nothing Returns</div>
+        </div>
+        <div class="news-item">
+          <span class="news-date">APR 28, 2026</span>
+          <div class="news-title" onclick="showToast('Season 3 Ladder now live — compete globally')">Season 3 PvP Ladder Opens</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-block">
+      <div class="sidebar-title">Patch Notes — v2.4</div>
+      <div class="patch-item">
+        <span class="patch-version">v2.4.0</span>
+        <span class="patch-date">June 1, 2026</span>
+        <ul class="patch-changes">
+          <li>Added: Crimson Sanctum region</li>
+          <li>New character: Lyra Ashwind</li>
+          <li>New weapon: Verdant Echo</li>
+          <li>Void Drake damage ↑ 15%</li>
+          <li>Fixed: Excalion selection bug</li>
+          <li>Balancing: Moonblade Cascade MP cost</li>
+        </ul>
+      </div>
+      <div class="patch-item">
+        <span class="patch-version">v2.3.2</span>
+        <span class="patch-date">May 12, 2026</span>
+        <ul class="patch-changes">
+          <li>Colossus of Nothing respawn timer fixed</li>
+          <li>PvP matchmaking improvements</li>
+          <li>Phase Step invincibility frames clarified</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sidebar-block">
+      <div class="sidebar-title">Top Rated Articles</div>
+      <ul class="sidebar-nav">
+        <li><a href="#" onclick="showToast('Excalion — Most viewed wiki article');return false;">Excalion (Weapon) <span class="count">🔥</span></a></li>
+        <li><a href="#" onclick="showToast('Kael Ironwind — Character guide');return false;">Kael Ironwind <span class="count">⭐</span></a></li>
+        <li><a href="#" onclick="showToast('Void Wastes — Endgame guide');return false;">Void Wastes Guide <span class="count">☠</span></a></li>
+        <li><a href="#" onclick="showToast('Valdris Boss Fight — Tips & strategies');return false;">Valdris Boss Guide <span class="count">💀</span></a></li>
+        <li><a href="#" onclick="showToast('Sentient Sword Bonding — Deep mechanic');return false;">Sword Bonding System <span class="count">🗡</span></a></li>
+      </ul>
+    </div>
+
+  </aside>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+  FOOTER
+═════════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <div class="logo-emblem" style="width:28px;height:28px;animation:none;box-shadow:none;"></div>
+          <span style="font-family:'Cinzel Decorative',serif;font-size:13px;color:var(--gold);">Sword Paradise Wiki</span>
+        </div>
+        <div class="footer-brand-desc">
+          The community-driven, officially endorsed encyclopedia for Sword Paradise. Every article, every secret, every blade — documented here.
+        </div>
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <div style="width:32px;height:32px;background:rgba(201,168,76,0.08);border:1px solid var(--border);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;transition:background .2s;" onclick="showToast('Discord community — 42,000 members')" data-tip="Discord">💬</div>
+          <div style="width:32px;height:32px;background:rgba(201,168,76,0.08);border:1px solid var(--border);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;" onclick="showToast('Follow Sword Paradise on socials')" data-tip="Twitter">🐦</div>
+          <div style="width:32px;height:32px;background:rgba(201,168,76,0.08);border:1px solid var(--border);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;" onclick="showToast('YouTube — Dev diaries & trailers')" data-tip="YouTube">▶️</div>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <div class="footer-links-group">
+          <h4>Wiki</h4>
+          <ul>
+            <li><a href="#" onclick="switchTab('characters');return false;">Characters</a></li>
+            <li><a href="#" onclick="switchTab('weapons');return false;">Weapons</a></li>
+            <li><a href="#" onclick="switchTab('world');return false;">World Atlas</a></li>
+            <li><a href="#" onclick="switchTab('bestiary');return false;">Bestiary</a></li>
+            <li><a href="#" onclick="switchTab('quests');return false;">Quest Log</a></li>
+            <li><a href="#" onclick="switchTab('lore');return false;">Lore</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-group">
+          <h4>Guides</h4>
+          <ul>
+            <li><a href="#" onclick="showToast('Beginner Guide — Start your journey');">Getting Started</a></li>
+            <li><a href="#" onclick="showToast('Build Guide — Optimise your warrior');">Character Builds</a></li>
+            <li><a href="#" onclick="showToast('Crafting Guide — Forge your legend');">Weapon Crafting</a></li>
+            <li><a href="#" onclick="showToast('PvP Guide — Rise the ladder');">PvP Strategy</a></li>
+            <li><a href="#" onclick="showToast('Raid Guide — 40-player Colossus');">Raid Guides</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-group">
+          <h4>Community</h4>
+          <ul>
+            <li><a href="#" onclick="showToast('Discord — 42k members');">Discord</a></li>
+            <li><a href="#" onclick="showToast('Edit a wiki article — contributions open');">Contribute</a></li>
+            <li><a href="#" onclick="showToast('Report a bug or lore error');">Report an Error</a></li>
+            <li><a href="#" onclick="showToast('Forum — Discuss strategies');">Forum</a></li>
+            <li><a href="#" onclick="showToast('Wiki rules and editing guidelines');">Guidelines</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Sword Paradise Wiki. All content is fan-maintained. Game content © Sword Paradise Studios.</span>
+      <span class="footer-ver">Wiki v3.1 · Game v2.4</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════
+  MODALS
+═════════════════════════════════════════════════════════════ -->
+<!-- Kael Modal -->
+<div class="modal-overlay" id="modal-kael" onclick="if(event.target===this)closeModal('kael')">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🗡️ Kael Ironwind</span>
+      <div class="modal-close" onclick="closeModal('kael')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--gold-dim);text-transform:uppercase;margin-bottom:16px;">Blade Saint · Protagonist · Level 1–100</div>
+      <p style="font-size:15px;color:var(--text-body);line-height:1.8;margin-bottom:16px;">Kael Ironwind grew up in the ruins of a once-great warrior clan, unaware of his bloodline's destiny. When Excalion awakened in his hands, it not only chose him — it remembered him from a past life neither of them can fully access.</p>
+      <p style="font-size:15px;color:var(--text-body);line-height:1.8;margin-bottom:24px;">His fighting style merges raw physical power with Excalion's divine radiance. In battle, he can channel the sun's first light or the void's final darkness — two forces that shouldn't coexist within a single sword, yet somehow do.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:24px;">
+        <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:3px;padding:14px;text-align:center;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:20px;color:var(--gold);">S+</div>
+          <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;color:var(--text-dim);text-transform:uppercase;margin-top:4px;">DPS Tier</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:3px;padding:14px;text-align:center;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:20px;color:var(--crimson-l);">Hard</div>
+          <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;color:var(--text-dim);text-transform:uppercase;margin-top:4px;">Mastery</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:3px;padding:14px;text-align:center;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:20px;color:var(--gold);">⭐⭐⭐</div>
+          <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;color:var(--text-dim);text-transform:uppercase;margin-top:4px;">Role</div>
+        </div>
+      </div>
+      <div style="font-family:'Cinzel',serif;font-size:12px;color:var(--text-dim);letter-spacing:1px;">Signature Skill: <span style="color:var(--gold);">Excalion's Will</span> — 10 sec invincibility + 300% damage</div>
+    </div>
+  </div>
+</div>
+
+<!-- Sera Modal -->
+<div class="modal-overlay" id="modal-sera" onclick="if(event.target===this)closeModal('sera')">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🌙 Sera Moonblade</span>
+      <div class="modal-close" onclick="closeModal('sera')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--gold-dim);text-transform:uppercase;margin-bottom:16px;">Moonblade Dancer · Companion · Unlock: Act 2</div>
+      <p style="font-size:15px;color:var(--text-body);line-height:1.8;margin-bottom:16px;">Sera exists between states — not quite alive, not quite a spirit. Her weapon, Moonscribe, writes its own story with each arc of its edge. She was killed three hundred years ago and woke up holding a blade that refused to let her go.</p>
+      <p style="font-size:15px;color:var(--text-body);line-height:1.8;margin-bottom:24px;">She is the fastest character in Sword Paradise, capable of Phase Stepping through solid matter. Her weakness is her health pool — a single powerful hit can fell her. Mastering Sera rewards players who move with perfect precision.</p>
+      <div style="background:rgba(0,0,60,0.3);border:1px solid rgba(50,50,200,0.2);border-radius:3px;padding:16px;margin-bottom:16px;">
+        <div style="font-family:'Cinzel',serif;font-size:12px;color:#5090e0;margin-bottom:8px;letter-spacing:1px;">PLAYSTYLE TIP</div>
+        <div style="font-size:14px;color:var(--text-dim);">Sera excels in hit-and-run tactics. Use Phase Step before every heavy enemy attack, weave Lunar Sigils on elites, and trigger them with Moonblade Cascade for massive burst damage.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Valdris Modal -->
+<div class="modal-overlay" id="modal-valdris" onclick="if(event.target===this)closeModal('valdris')">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">💀 Lord Valdris</span>
+      <div class="modal-close" onclick="closeModal('valdris')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--crimson-l);text-transform:uppercase;margin-bottom:16px;">Void King · Final Boss · Lv 100</div>
+      <p style="font-size:15px;color:var(--text-body);line-height:1.8;margin-bottom:16px;">Valdris is not a villain who chose evil — he is a man who loved swords so completely that one of them swallowed him whole. He remembers what he used to be. That memory is what makes him truly dangerous.</p>
+      <p style="font-size:15px;color:var(--text-body);line-height:1.8;margin-bottom:24px;">As the final boss, Valdris has three phases. In his second phase, he splits into reflections — each one wielding one of the eleven shattered blades he harvested. In his third and final phase, he and Voidrender merge completely.</p>
+      <div style="background:rgba(60,0,0,0.3);border:1px solid rgba(192,57,43,0.2);border-radius:3px;padding:16px;">
+        <div style="font-family:'Cinzel',serif;font-size:12px;color:var(--crimson-l);margin-bottom:8px;letter-spacing:1px;">⚠ BOSS WARNING</div>
+        <div style="font-size:14px;color:var(--text-dim);">Valdris's Voidrender attacks cannot be blocked — only dodged. His final phase drains MP continuously. Recommended: Full party of 6, minimum level 90, at least one healer.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lore Origin Modal -->
+<div class="modal-overlay" id="modal-lore-origin" onclick="if(event.target===this)closeModal('lore-origin')">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📖 Origins of Sword Paradise</span>
+      <div class="modal-close" onclick="closeModal('lore-origin')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--gold-dim);text-transform:uppercase;margin-bottom:16px;">Lore Codex Entry #001 — The Beginning</div>
+      <p style="font-size:15px;color:var(--text-body);line-height:1.8;margin-bottom:16px;">In the age before memory, the world was made of silence. No wind, no fire, no footstep disturbed the vast stillness. Then a single spark — neither divine nor accidental — fell from nowhere into the deep earth, and the Forge awakened.</p>
+      <p style="font-size:15px;color:var(--text-body);line-height:1.8;margin-bottom:16px;">The first human to reach the Forge did not come seeking power. She came seeking warmth. Her name, if she had one, was lost. What remains is what she did: she wept into the fire, and from her tears and the molten earth rose the first sentient blade — a sword that remembered the sorrow of its creation and vowed, forever, to protect.</p>
+      <p style="font-size:15px;color:var(--text-body);line-height:1.8;">That blade still exists somewhere in the realm. No one has wielded it in four thousand years. It waits. This is the only piece of lore confirmed by all fourteen factions: the First Blade waits, and when paradise needs it most, it will come.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+  TOAST
+═════════════════════════════════════════════════════════════ -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+  JAVASCRIPT
+═════════════════════════════════════════════════════════════ -->
+<script>
+/* ── PARTICLE CANVAS ─────────────────────────────────── */
+(function(){
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize(){
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function rnd(a,b){ return a + Math.random()*(b-a); }
+
+  for(let i=0;i<90;i++){
+    particles.push({
+      x: rnd(0,1), y: rnd(0,1),
+      r: rnd(0.5,2.5),
+      speed: rnd(0.00008,0.00025),
+      opacity: rnd(0.1,0.7),
+      hue: rnd(30,55),   // gold range
+      drift: rnd(-0.0001,0.0001),
+      phase: rnd(0,Math.PI*2),
+    });
+  }
+
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    t += 0.016;
+    for(const p of particles){
+      p.y -= p.speed;
+      p.x += p.drift + Math.sin(t*0.5+p.phase)*0.00015;
+      if(p.y < -0.02) { p.y=1.02; p.x=rnd(0,1); }
+      const glow = ctx.createRadialGradient(p.x*W,p.y*H,0,p.x*W,p.y*H,p.r*3);
+      glow.addColorStop(0, `hsla(${p.hue},80%,70%,${p.opacity})`);
+      glow.addColorStop(1, 'transparent');
+      ctx.beginPath();
+      ctx.arc(p.x*W, p.y*H, p.r*3, 0, Math.PI*2);
+      ctx.fillStyle = glow;
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── COUNTER ANIMATION ───────────────────────────────── */
+function animateCounters(){
+  document.querySelectorAll('[data-target]').forEach(el=>{
+    const target = +el.getAttribute('data-target');
+    let current = 0;
+    const inc = target / 60;
+    const step = ()=>{
+      current = Math.min(current+inc, target);
+      el.textContent = Math.floor(current)+(target>100?'+':'');
+      if(current < target) requestAnimationFrame(step);
+    };
+    step();
+  });
+}
+setTimeout(animateCounters, 400);
+
+/* ── SCROLL REVEAL ───────────────────────────────────── */
+const revealObserver = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+
+/* ── TAB SWITCHING ───────────────────────────────────── */
+function switchTab(tab){
+  document.querySelectorAll('.wiki-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.wiki-panel').forEach(p=>p.classList.remove('active'));
+  const btn = document.querySelector(`[data-tab="${tab}"]`);
+  if(btn) btn.classList.add('active');
+  const panel = document.getElementById(`panel-${tab}`);
+  if(panel){
+    panel.classList.add('active');
+    // re-observe reveals inside panel
+    panel.querySelectorAll('.reveal:not(.visible)').forEach(el=>revealObserver.observe(el));
+  }
+  // scroll to tabs
+  document.getElementById('wiki-tabs-nav').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function scrollToWiki(tab){
+  switchTab(tab);
+}
+
+/* ── WEAPON FILTER ───────────────────────────────────── */
+function filterWeapons(type, btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.weapon-card').forEach(card=>{
+    if(type==='all' || card.getAttribute('data-type')===type){
+      card.style.display='flex';
+    } else {
+      card.style.display='none';
+    }
+  });
+}
+
+/* ── MODAL ───────────────────────────────────────────── */
+function openCharModal(id){ openModal(id); }
+function openModal(id){
+  const el = document.getElementById('modal-'+id);
+  if(el){ el.classList.add('open'); document.body.style.overflow='hidden'; }
+}
+function closeModal(id){
+  const el = document.getElementById('modal-'+id);
+  if(el){ el.classList.remove('open'); document.body.style.overflow=''; }
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.modal-overlay.open').forEach(m=>{ m.classList.remove('open'); document.body.style.overflow=''; }); });
+
+/* ── TOAST ───────────────────────────────────────────── */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+/* ── SEARCH ──────────────────────────────────────────── */
+const searchData = [
+  {cat:'Character',  name:'Kael Ironwind'},
+  {cat:'Character',  name:'Sera Moonblade'},
+  {cat:'Character',  name:'Lord Valdris'},
+  {cat:'Character',  name:'Lyra Ashwind'},
+  {cat:'Character',  name:'Torvin Brasshammer'},
+  {cat:'Character',  name:'Zira Ghostedge'},
+  {cat:'Weapon',     name:'Excalion, The Choosing Blade'},
+  {cat:'Weapon',     name:'Dawnbreaker'},
+  {cat:'Weapon',     name:'Shadowfang Twins'},
+  {cat:'Weapon',     name:'Ironheart Maul'},
+  {cat:'Weapon',     name:'Moonscribe'},
+  {cat:'Weapon',     name:'Voidrender'},
+  {cat:'Weapon',     name:'Verdant Echo'},
+  {cat:'Weapon',     name:'Crimson Vow'},
+  {cat:'Weapon',     name:'Timeshard'},
+  {cat:'Location',   name:'Paradise City'},
+  {cat:'Location',   name:'The Eternal Forge'},
+  {cat:'Location',   name:'Crystal Caves'},
+  {cat:'Location',   name:'Void Wastes'},
+  {cat:'Location',   name:'Ashwood'},
+  {cat:'Monster',    name:'Forgeborn Sentinel'},
+  {cat:'Monster',    name:'Moonwraith'},
+  {cat:'Monster',    name:'Void Drake'},
+  {cat:'Monster',    name:'Crystalfang Wolf'},
+  {cat:'Monster',    name:'The Colossus of Nothing'},
+  {cat:'Quest',      name:'The Choosing'},
+  {cat:'Quest',      name:'The Moonblade\'s Grief'},
+  {cat:'Quest',      name:'The Unmaking Begins'},
+  {cat:'Lore',       name:'The First Age of Steel'},
+  {cat:'Lore',       name:'The Rise of Valdris'},
+];
+
+function handleSearch(q){
+  const dd = document.getElementById('searchDropdown');
+  if(!q || q.length < 2){ dd.style.display='none'; dd.innerHTML=''; return; }
+  const results = searchData.filter(d=>d.name.toLowerCase().includes(q.toLowerCase())).slice(0,8);
+  if(!results.length){ dd.style.display='none'; return; }
+  dd.style.display='block';
+  dd.innerHTML = results.map(r=>`
+    <div class="search-result-item" onclick="handleSearchClick('${r.cat}','${r.name.replace(/'/g,"\\'")}')">
+      <span class="search-result-cat">${r.cat}</span>
+      <span class="search-result-name">${r.name}</span>
+    </div>
+  `).join('');
+}
+
+function handleSearchClick(cat, name){
+  document.getElementById('searchDropdown').innerHTML='';
+  document.getElementById('searchDropdown').style.display='none';
+  document.getElementById('searchInput').value='';
+
+  const catToTab = {Character:'characters',Weapon:'weapons',Location:'world',Monster:'bestiary',Quest:'quests',Lore:'lore'};
+  const tab = catToTab[cat];
+  if(tab) switchTab(tab);
+  showToast(`${cat}: ${name}`);
+}
+
+/* ── HEADER NAV ACTIVE STATE ─────────────────────────── */
+document.querySelectorAll('.header-nav a').forEach(a=>{
+  a.addEventListener('click',function(){
+    document.querySelectorAll('.header-nav a').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+/* ── PARALLAX HERO ───────────────────────────────────── */
+window.addEventListener('scroll',()=>{
+  const y = window.scrollY;
+  const hero = document.querySelector('.hero');
+  if(hero && y < hero.offsetHeight){
+    hero.style.backgroundPositionY = `${y*0.3}px`;
+  }
+});
+</script>
+</body>
+</html>
